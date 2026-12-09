@@ -7,8 +7,19 @@
 // Sans DATABASE_URL, les API répondent "base non configurée" au lieu de casser.
 let pool = null;
 
+function getDatabaseUrl() {
+  // Vercel Postgres crée POSTGRES_URL (pas DATABASE_URL) quand on lie la base
+  // au projet : on accepte les deux, DATABASE_URL reste prioritaire.
+  return (
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    ''
+  );
+}
+
 function isDbConfigured() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(getDatabaseUrl());
 }
 
 function getPool() {
@@ -17,7 +28,7 @@ function getPool() {
     // Chargement paresseux : pas d'erreur au démarrage si pg n'est pas installé.
     const { Pool } = require('pg');
     pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString: getDatabaseUrl(),
       ssl: { rejectUnauthorized: false },
       max: 5,
     });
