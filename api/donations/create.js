@@ -1,11 +1,15 @@
 // POST /api/donations/create — enregistre un don (référence locale) et,
-// quand Sebpay sera activé, lance le paiement direct.
+// quand Sebpay est activé, lance le paiement direct (Hosted Checkout par
+// défaut, collecte directe si method = "collection", flux manuel si
+// method = "manual" ou si Sebpay n'est pas configuré).
 // Sans base de données : répond 201 avec stored:false et les instructions
 // manuelles — le don n'est PAS prétendu enregistré. Sans clés Sebpay :
 // le don est enregistré avec le statut "manual" (flux WhatsApp actuel).
+// Environnement RÉEL (production) par défaut : le test se fait avec un
+// tout petit montant réel (100 FCFA), pas en sandbox.
 const crypto = require('crypto');
 const { isDbConfigured, query, dbNotConfiguredResponse } = require('../lib/db');
-const { createPayment } = require('../lib/sebpay');
+const { createPayment, isSebpayConfigured } = require('../lib/sebpay');
 
 const OPERATORS = ['MTN MoMo', 'Moov Money', 'Celtiis', 'Celtiis Cash'];
 const MANUAL = {
@@ -33,9 +37,14 @@ module.exports = async (req, res) => {
   }
   body = body || {};
   const donorName = String(body.donorName || body.name || '').trim();
+  const donorEmail = String(body.donorEmail || body.email || '').trim().slice(0, 120) || undefined;
   const amount = parseInt(body.amount, 10);
   const operator = String(body.operator || '').trim();
   const phone = String(body.phone || '').trim().slice(0, 32);
+  const method = String(body.method || 'checkout').trim().toLowerCase();
+  if (['checkout', 'collection', 'manual'].indexOf(method) === -1) {
+    return res.status(400).json({ ok: false, error: 'invalid_method', message: 'Méthode invalide (checkout, collection, manual).' });
+  }
 
   if (donorName.length < 2 || donorName.length > 100) {
     return res.status(400).json({ ok: false, error: 'invalid_name', message: 'Nom du donateur invalide (2 à 100 caractères).' });
@@ -67,10 +76,35 @@ module.exports = async (req, res) => {
       'INSERT INTO donations (reference, donor_name, amount, operator, phone, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, reference, donor_name, amount, operator, status, created_at',
       [reference, donorName, amount, operator, phone || null, 'manual']
     );
-    const donation = inserted.rows[0];
+    let donation = inserted.rows[0];
 
-    // Paiement direct Sebpay (inactif tant que les endpoints ne sont pas confirmés).
-    const payment = await createPayment({ reference, amount, operator, phone, donorName });
+    // Paiement direct Sebpay (Hosted Checkout par défaut).
+    // La collecte directe exige un téléphone ; sans lui, on retombe
+    // sur le flux manuel avec une explication claire.
+    let payment = { ok: false, configured: false, error: 'manual_flow', message: 'Flux manuel choisi.' };
+    if (method !== 'manual' && isSebpayConfigured()) {
+      if (method === 'collection' && !phone) {
+        payment = { ok: false, configured: true, error: 'missing_phone', message: 'Numéro de téléphone requis pour la collecte directe — utilisez le checkout ou le flux manuel.' };
+      } else {
+        payment = await createPayment({ reference, amount, operator, phone, donorName, donorEmail, method });
+      }
+    } else if (method !== 'manual') {
+      const { notConfiguredPayload } = require('../lib/sebpay');
+      payment = notConfiguredPayload();
+    }
+
+    // Succès Sebpay : le don passe en attente, avec la référence Sebpay,
+    // et la réponse contient l'URL de paiement (checkout) vers laquelle
+    // rediriger le donateur. Le flux manuel reste toujours indiqué.
+    if (payment.ok) {
+      const sebpayRef = payment.sessionId || payment.collectionId || null;
+      const updated = await query(
+        "UPDATE donations SET status = 'pending', sebpay_reference = $2, updated_at = now() WHERE reference = $1 " +
+        'RETURNING id, reference, donor_name, amount, operator, status, sebpay_reference, created_at',
+        [reference, sebpayRef]
+      );
+      if (updated.rows.length) donation = updated.rows[0];
+    }
 
     return res.status(201).json({
       ok: true,

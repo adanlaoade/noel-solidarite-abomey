@@ -125,18 +125,28 @@ commande de build). Adresse probable : `noel-solidarite-abomey.vercel.app`
   réutilise l'image de l'affiche déjà dans la page ; logos des écoles
   redimensionnés et intégrés en base64).
 
-## Paiement direct et tableau de bord — échafaudage Sebpay (v5)
+## Paiement direct et tableau de bord — intégration Sebpay V2
 
 Le flux manuel (Mobile Money + WhatsApp) reste le flux officiel tant
-que le paiement direct n'est pas activé. L'échafaudage est prêt :
+que le paiement direct n'est pas activé et testé. L'intégration Sebpay
+est implémentée (code réel, API V2) et attend seulement les clés et
+la base de données :
 
-- `api/donations/create.js` — POST, crée un don (référence `NS-…`).
+- `api/lib/sebpay.js` — client Sebpay V2 : Hosted Checkout
+  (`POST /checkout/sessions`, `GET /checkout/sessions/{id}`),
+  collecte directe (`POST /collections`, `GET /collections/{id}`),
+  vérification de signature webhook HMAC, correspondance des statuts.
+- `api/donations/create.js` — POST, crée un don (référence `NS-…`) ;
+  si Sebpay est configuré, crée une session de checkout et renvoie
+  `checkoutUrl` (redirection du donateur) ; sinon, flux manuel.
 - `api/donations/list.js` — GET, liste + totaux (utilisé par le tableau de bord).
-- `api/donations/[id]/status.js` — GET, statut d'un don par id ou référence.
-- `api/webhooks/sebpay.js` — POST, webhook Sebpay (signature HMAC,
-  idempotence via `webhook_deliveries`).
+- `api/donations/[id]/status.js` — GET, statut d'un don par id ou
+  référence ; rafraîchit le statut auprès de Sebpay pour les dons
+  en attente.
+- `api/webhooks/sebpay.js` — POST, webhook Sebpay (signature HMAC
+  vérifiée, idempotence via `webhook_deliveries`, statut final
+  confirmé par un GET API, jamais cru sur le seul webhook).
 - `api/lib/db.js` — Postgres (Vercel Postgres / Neon, voir ci-dessous).
-- `api/lib/sebpay.js` — client Sebpay (inactif sans clés, endpoints à confirmer).
 - `db/schema.sql` — tables `donations` et `webhook_deliveries`.
 - `dashboard.html` — tableau de bord organisateurs (nom, montant,
   opérateur, statut, date, référence, totaux). Si la base n'est pas
@@ -151,51 +161,95 @@ en un clic au projet Vercel, et les dons sont des données relationnelles
 simples. Sans `DATABASE_URL`, les API répondent « base non configurée »
 au lieu de casser.
 
+### Faits Sebpay vérifiés (API V2, doc lue en navigateur live le 2026-12-09)
+
+- Documentation : **https://app.sebpay.africa/en/docs** ; compte :
+  https://app.sebpay.africa/auth/login. **Ne pas utiliser sebpay.bj :
+  son certificat TLS est invalide.** À ne pas confondre avec SePay
+  (Vietnam) ni SEB (banque suédoise). Support : support@sebpay.africa.
+- **Environnement RÉEL (production) par défaut** : l'utilisatrice est
+  en production, pas en sandbox. Clés `pk_live_…` / `sk_live_…`,
+  base production **https://newapi.sebpay.africa/api/v1**.
+  ⚠️ Incohérence notée : certains exemples de la doc utilisent aussi
+  **https://newapi.sebpay.bj/api/v1** en production — on préfère
+  `.africa` ; si l'API échoue, tester `.bj` via `SEBPAY_BASE_URL`.
+  Sandbox (compte séparé, clés `pk_test_` / `sk_test_`) :
+  **https://api.sandbox.sebpay.bj/api/v1**, `SEBPAY_ENVIRONMENT=sandbox`.
+- **Authentification : pas de Bearer.** Deux en-têtes :
+  `X-Public-Key` (`pk_live_…`) et `X-Secret-Key` (`sk_live_…`).
+  Secret webhook : `whsec_…` (Settings > API Keys).
+- **Hosted Checkout (recommandé)** : `POST /checkout/sessions`
+  (amount, currency `XOF`, description, external_reference,
+  redirect_url, callback_url, customer_name, customer_email,
+  metadata, language `fr`), redirection vers `checkout_url`,
+  session de 30 minutes, vérification par
+  `GET /checkout/sessions/{id_or_reference}`,
+  `transaction_status = "approved"`.
+- **Collecte directe** : `POST /collections` (amount, currency,
+  phone, operator, country `BJ`, external_reference, callback_url,
+  return_url, customer_name, customer_email, otp_code) ;
+  `GET /collections/{id_or_reference}`. L'API directe doit être
+  autorisée sur demande depuis le tableau de bord, et exige une IP
+  déclarée en production — préférer le Hosted Checkout pour commencer.
+- **Webhooks** : URL = `callback_url` fournie à la création
+  (`https://noel-solidarite-abomey.vercel.app/api/webhooks/sebpay`,
+  https publique). En-tête de signature :
+  `X-SebPay-Webhook-Signature`, format
+  `t=<timestamp Unix>,v1=<HMAC-SHA256 de "timestamp.corps brut"
+  avec le secret whsec_…>`. Requêtes de plus de 5 minutes refusées,
+  comparaison en temps constant. Événements :
+  `collection.approved`, `collection.rejected`, `checkout.approved`,
+  `checkout.rejected`, `payout.approved`, `payout.rejected`
+  (event_id `evt_…`). Le statut final est toujours confirmé par un
+  GET API. Les événements `payout.*` ne changent pas le statut d'un don.
+- **Opérateurs Bénin** : MTN Money (`mtn`), Moov Money (`moov`),
+  Celtiis Money (`celtiis`), Coris Money (`coris`) ; pays `BJ`,
+  indicatif +229, devise `XOF`. **Frais collecte Bénin : 2,7 %.**
+  Limites : 60 écritures / 300 lectures par minute et par compte.
+- **Production uniquement après KYC approuvé.** La sandbox est
+  gratuite mais c'est un compte séparé.
+
 ### Activation sécurisée, étape par étape
 
-1. **Compte Sebpay** : créer un compte sur https://sebpay.bj et
-   compléter le KYC/KYB (obligatoire). Support : support@sebpay.africa.
-   La sandbox est gratuite : tout tester d'abord en sandbox.
-2. **Clés** : dans le tableau de bord Sebpay, récupérer la clé API, la
-   clé secrète et le secret webhook. Ne jamais les mettre dans le repo,
-   ni les envoyer par WhatsApp ou par chat.
-3. **Documentation exacte** : dans le tableau de bord Sebpay, ouvrir
-   la documentation API (https://sebpay.bj/en/docs) et noter :
-   l'endpoint de création de paiement, l'authentification exacte,
-   le format de réponse, l'URL du webhook à déclarer
-   (`https://noel-solidarite-abomey.vercel.app/api/webhooks/sebpay`),
-   le nom de l'en-tête de signature et les types d'événements.
-   Les pages de cette doc n'étaient pas lisibles en extraction texte :
-   ces éléments sont à confirmer là-bas, pas à deviner.
-4. **Compléter le code** : dans `api/lib/sebpay.js`, remplacer la
-   fonction `createPayment` (actuellement un refus explicite) par
-   l'appel réel documenté, et ajuster si besoin le nom de l'en-tête
-   de signature (`SEBPAY_WEBHOOK_SIGNATURE_HEADER`) et la
-   correspondance des statuts dans `api/webhooks/sebpay.js`.
-5. **Variables Vercel** : dans Vercel > Settings > Environment
-   Variables, renseigner `SEBPAY_API_KEY`, `SEBPAY_SECRET_KEY`,
-   `SEBPAY_WEBHOOK_SECRET`, `SEBPAY_ENVIRONMENT` (`sandbox` puis
-   `production`), `SEBPAY_BASE_URL`, `DATABASE_URL`, `APP_URL`.
-   Redéployer après chaque ajout.
-6. **Base de données** : dans Vercel > Storage, créer une base
+1. **Compte Sebpay** : se connecter sur https://app.sebpay.africa,
+   vérifier que le compte est actif et que le KYC est approuvé
+   (obligatoire en production). Support : support@sebpay.africa.
+2. **Clés** : dans le tableau de bord Sebpay (Settings > API Keys),
+   récupérer la clé publique (`pk_live_…`), la clé secrète
+   (`sk_live_…`) et le secret webhook (`whsec_…`). Ne jamais les
+   mettre dans le repo, ni les envoyer par WhatsApp ou par chat.
+3. **Base de données** : dans Vercel > Storage, créer une base
    Postgres (ou une base Neon et copier son `DATABASE_URL`), puis
    appliquer `db/schema.sql` (via `psql "$DATABASE_URL" -f db/schema.sql`
    ou l'éditeur SQL du tableau de bord de la base).
-7. **Test sandbox** : avec `SEBPAY_ENVIRONMENT=sandbox`, faire un don
-   test (ex. 100 FCFA) via le site, vérifier qu'il apparaît dans
-   `dashboard.html` et que le webhook met bien le statut à jour.
-8. **Petit don réel** : passer `SEBPAY_ENVIRONMENT=production`, faire
-   un petit don réel (ex. 100 FCFA), vérifier le statut et le reçu,
-   puis seulement annoncer le paiement direct aux donateurs.
-9. **Ne jamais** mettre de clé dans le repo, dans un commit, ni dans
+4. **Variables Vercel** : dans Vercel > Settings > Environment
+   Variables, renseigner `SEBPAY_PUBLIC_KEY`, `SEBPAY_SECRET_KEY`,
+   `SEBPAY_WEBHOOK_SECRET`, `SEBPAY_ENVIRONMENT=production`,
+   `SEBPAY_BASE_URL=https://newapi.sebpay.africa/api/v1`,
+   `DATABASE_URL`, `APP_URL=https://noel-solidarite-abomey.vercel.app`.
+   Redéployer après chaque ajout.
+5. **Test réel de 100 FCFA** : ⚠️ **c'est un vrai paiement, pas un
+   test sandbox** — l'environnement est la production. Faire un don
+   de 100 FCFA via le site (Hosted Checkout), vérifier qu'il apparaît
+   dans `dashboard.html`, que le webhook met bien le statut à
+   `paid` et que le reçu est généré. Le flux manuel reste en place
+   tant que ce test réel n'est pas validé.
+6. **Puis seulement**, annoncer le paiement direct aux donateurs.
+7. **Branchement du bouton sur le site (étape suivante)** : le site
+   actuel propose encore le flux manuel ; pour activer le paiement
+   en ligne dans l'onglet « Faire un don », appeler
+   `POST /api/donations/create` avec `{ donorName, amount, operator,
+   method: "checkout" }`, puis rediriger le donateur vers la
+   `checkoutUrl` renvoyée. Le retour se fait sur `/#don?ref=NS-…`.
+8. **Ne jamais** mettre de clé dans le repo, dans un commit, ni dans
    un message. Si une clé fuite, la révoquer immédiatement dans le
    tableau de bord Sebpay et en générer une nouvelle.
 
-## Paiement direct MTN MoMo — pas intégré (remplacé par Sebpay)
+## Paiement direct MTN MoMo — remplacé par Sebpay
 
 Le flux actuel est manuel : Mobile Money + confirmation par capture
 sur WhatsApp. C'est ce qui fonctionne aujourd'hui. Le paiement direct
 passera par Sebpay (voir section ci-dessus), qui gère MTN MoMo, Moov
-Money et Celtiis Cash au Bénin. Celtiis n'a pas d'API publique officielle
-trouvée : garder le manuel pour Celtiis si besoin.
+Money, Celtiis Cash et Coris Money au Bénin. Celtiis n'a pas d'API
+publique officielle trouvée : garder le manuel pour Celtiis si besoin.
 Ne jamais mettre de clés dans ce repo ni les envoyer par WhatsApp.
