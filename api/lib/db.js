@@ -1,0 +1,49 @@
+// Accès base de données (Postgres) — paresseux et sûr sans DATABASE_URL.
+// Choix : Postgres hébergé (Vercel Postgres, propulsé par Neon) car :
+//  - c'est la base la plus simple et fiable compatible Vercel serverless
+//    (connexions courtes, pool, SQL standard, pas de serveur à gérer) ;
+//  - les dons sont des données relationnelles simples (table donations) ;
+//  - Vercel Postgres s'intègre en un clic au projet et fournit DATABASE_URL.
+// Sans DATABASE_URL, les API répondent "base non configurée" au lieu de casser.
+let pool = null;
+
+function isDbConfigured() {
+  return Boolean(process.env.DATABASE_URL);
+}
+
+function getPool() {
+  if (!isDbConfigured()) return null;
+  if (!pool) {
+    // Chargement paresseux : pas d'erreur au démarrage si pg n'est pas installé.
+    const { Pool } = require('pg');
+    pool = new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: { rejectUnauthorized: false },
+      max: 5,
+    });
+  }
+  return pool;
+}
+
+async function query(text, params) {
+  const p = getPool();
+  if (!p) {
+    const err = new Error('Base de données non configurée (DATABASE_URL manquant).');
+    err.code = 'DB_NOT_CONFIGURED';
+    throw err;
+  }
+  return p.query(text, params);
+}
+
+function dbNotConfiguredResponse(res) {
+  return res.status(503).json({
+    ok: false,
+    error: 'database_not_configured',
+    message:
+      'Base de données non configurée : créez une base Vercel Postgres (ou Neon), ' +
+      'appliquez db/schema.sql, puis renseignez DATABASE_URL dans Vercel > Settings > Environment Variables. ' +
+      'En attendant, le flux manuel (Mobile Money + WhatsApp) reste le flux officiel.',
+  });
+}
+
+module.exports = { isDbConfigured, getPool, query, dbNotConfiguredResponse };

@@ -83,10 +83,12 @@ Communauté Saint Thomas d'Aquin d'Abomey.
 
 ## Technique
 
-Site statique, sans build : un seul fichier `index.html` (HTML + CSS + JS
-inline). Les 3 images (affiche officielle, Saint Thomas d'Aquin, logo du
-Club des Étudiantes Leaders) sont intégrées en data URI base64 dans
-`index.html`, pour que le site fonctionne tel quel sur Vercel.
+Site statique + fonctions serverless Vercel (sans build) : `index.html`
+(HTML + CSS + JS inline), `dashboard.html`, `api/` (Node, dépendance
+`pg` via `package.json`), `db/schema.sql`. Les images (affiche
+officielle, Saint Thomas d'Aquin, logo du Club des Étudiantes Leaders,
+logos des 4 écoles et de l'UNSTIM) sont intégrées en data URI base64
+dans `index.html`, pour que le site fonctionne tel quel sur Vercel.
 
 ## Déploiement Vercel
 
@@ -94,14 +96,106 @@ Importer ce repo dans Vercel (Framework : Other / statique, pas de
 commande de build). Adresse probable : `noel-solidarite-abomey.vercel.app`
 (à confirmer après la connexion Vercel).
 
-## Paiement direct MTN MoMo — pas encore intégré
+## Nouveautés v5 (2026-12-09)
+
+- 4 onglets seulement, comme un vrai site web (navigation en haut) :
+  1. **Accueil** : titre « Noël Solidarité » juste à côté de l'affiche
+  officielle, compte à rebours, puis le générateur d'affiche
+  « J'y participe / J'y contribue ».
+  2. **Faire un don** : montants 1 000 / 2 000 / 5 000 / 10 000 FCFA,
+  Mobile Money, puis « Confirmer mon don » (capture + reçu).
+  3. **Représentants** : par école, avec les vrais logos officiels
+  (ENSGMM, ENSGEP, ENSTP, INSPEI — source UNSTIM,
+  https://unstim.bj/formations/les-entit%C3%A9s-de-formation) et le
+  logo UNSTIM ; noms mis en valeur avec un monogramme.
+  INSPEI = Institut National Supérieur des Classes Préparatoires
+  aux Études d'Ingénieur.
+  4. **Organisateurs** : cartes mises en valeur (badge doré
+  « Co-organisatrice », logos plus grands, bandeau UNSTIM).
+- La section autonome « Quatre façons d'aider » a disparu ; les 4 types
+  (Vêtements • Jouets • Vivres • Dons financiers) restent dans le hero,
+  le bandeau défilant et l'onglet Don.
+- Guirlande permanente : plus de bouton pour l'éteindre.
+- Musique : un seul bouton icône « ♪ » (cliquer = musique, recliquer =
+  sourdine), sans texte en anglais. Même musique : « Jingle Bells
+  (Calm) » de Kevin MacLeod.
+- Reçu de remerciement caché au départ : il n'apparaît que quand le
+  nom, le montant, l'opérateur et la capture sont remplis.
+- `index.html` reste sous 1 Mo (affiche dédupliquée : le générateur
+  réutilise l'image de l'affiche déjà dans la page ; logos des écoles
+  redimensionnés et intégrés en base64).
+
+## Paiement direct et tableau de bord — échafaudage Sebpay (v5)
+
+Le flux manuel (Mobile Money + WhatsApp) reste le flux officiel tant
+que le paiement direct n'est pas activé. L'échafaudage est prêt :
+
+- `api/donations/create.js` — POST, crée un don (référence `NS-…`).
+- `api/donations/list.js` — GET, liste + totaux (utilisé par le tableau de bord).
+- `api/donations/[id]/status.js` — GET, statut d'un don par id ou référence.
+- `api/webhooks/sebpay.js` — POST, webhook Sebpay (signature HMAC,
+  idempotence via `webhook_deliveries`).
+- `api/lib/db.js` — Postgres (Vercel Postgres / Neon, voir ci-dessous).
+- `api/lib/sebpay.js` — client Sebpay (inactif sans clés, endpoints à confirmer).
+- `db/schema.sql` — tables `donations` et `webhook_deliveries`.
+- `dashboard.html` — tableau de bord organisateurs (nom, montant,
+  opérateur, statut, date, référence, totaux). Si la base n'est pas
+  configurée, la page l'explique au lieu de casser.
+- `package.json` — dépendance `pg` (Postgres). `.env.example` — noms
+  des variables seulement, jamais de valeurs.
+
+Base choisie : **Postgres hébergé (Vercel Postgres, propulsé par Neon)**.
+C'est la plus simple et fiable compatible Vercel serverless : pas de
+serveur à gérer, connexions courtes avec pool, SQL standard, intégration
+en un clic au projet Vercel, et les dons sont des données relationnelles
+simples. Sans `DATABASE_URL`, les API répondent « base non configurée »
+au lieu de casser.
+
+### Activation sécurisée, étape par étape
+
+1. **Compte Sebpay** : créer un compte sur https://sebpay.bj et
+   compléter le KYC/KYB (obligatoire). Support : support@sebpay.africa.
+   La sandbox est gratuite : tout tester d'abord en sandbox.
+2. **Clés** : dans le tableau de bord Sebpay, récupérer la clé API, la
+   clé secrète et le secret webhook. Ne jamais les mettre dans le repo,
+   ni les envoyer par WhatsApp ou par chat.
+3. **Documentation exacte** : dans le tableau de bord Sebpay, ouvrir
+   la documentation API (https://sebpay.bj/en/docs) et noter :
+   l'endpoint de création de paiement, l'authentification exacte,
+   le format de réponse, l'URL du webhook à déclarer
+   (`https://noel-solidarite-abomey.vercel.app/api/webhooks/sebpay`),
+   le nom de l'en-tête de signature et les types d'événements.
+   Les pages de cette doc n'étaient pas lisibles en extraction texte :
+   ces éléments sont à confirmer là-bas, pas à deviner.
+4. **Compléter le code** : dans `api/lib/sebpay.js`, remplacer la
+   fonction `createPayment` (actuellement un refus explicite) par
+   l'appel réel documenté, et ajuster si besoin le nom de l'en-tête
+   de signature (`SEBPAY_WEBHOOK_SIGNATURE_HEADER`) et la
+   correspondance des statuts dans `api/webhooks/sebpay.js`.
+5. **Variables Vercel** : dans Vercel > Settings > Environment
+   Variables, renseigner `SEBPAY_API_KEY`, `SEBPAY_SECRET_KEY`,
+   `SEBPAY_WEBHOOK_SECRET`, `SEBPAY_ENVIRONMENT` (`sandbox` puis
+   `production`), `SEBPAY_BASE_URL`, `DATABASE_URL`, `APP_URL`.
+   Redéployer après chaque ajout.
+6. **Base de données** : dans Vercel > Storage, créer une base
+   Postgres (ou une base Neon et copier son `DATABASE_URL`), puis
+   appliquer `db/schema.sql` (via `psql "$DATABASE_URL" -f db/schema.sql`
+   ou l'éditeur SQL du tableau de bord de la base).
+7. **Test sandbox** : avec `SEBPAY_ENVIRONMENT=sandbox`, faire un don
+   test (ex. 100 FCFA) via le site, vérifier qu'il apparaît dans
+   `dashboard.html` et que le webhook met bien le statut à jour.
+8. **Petit don réel** : passer `SEBPAY_ENVIRONMENT=production`, faire
+   un petit don réel (ex. 100 FCFA), vérifier le statut et le reçu,
+   puis seulement annoncer le paiement direct aux donateurs.
+9. **Ne jamais** mettre de clé dans le repo, dans un commit, ni dans
+   un message. Si une clé fuite, la révoquer immédiatement dans le
+   tableau de bord Sebpay et en générer une nouvelle.
+
+## Paiement direct MTN MoMo — pas intégré (remplacé par Sebpay)
 
 Le flux actuel est manuel : Mobile Money + confirmation par capture
-sur WhatsApp. C'est ce qui fonctionne aujourd'hui.
-
-Le paiement direct demande l'API officielle MTN MoMo (pas open source) :
-compte développeur sur momodeveloper.mtn.com, produit Collections,
-clé d'abonnement, API User + API Key, backend pour garder les secrets,
-et demande Go Live avec un compte **MTN MoMo Business** au Bénin.
-Celtiis n'a pas d'API publique officielle trouvée : garder le manuel.
+sur WhatsApp. C'est ce qui fonctionne aujourd'hui. Le paiement direct
+passera par Sebpay (voir section ci-dessus), qui gère MTN MoMo, Moov
+Money et Celtiis Cash au Bénin. Celtiis n'a pas d'API publique officielle
+trouvée : garder le manuel pour Celtiis si besoin.
 Ne jamais mettre de clés dans ce repo ni les envoyer par WhatsApp.

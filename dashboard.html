@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tableau de bord — Noël Solidarité (organisateurs)</title>
+<meta name="description" content="Tableau de bord des dons Noël Solidarité Abomey 2026, réservé aux organisateurs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700;900&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--red:#c8102e;--gold:#f5b301}
+html[data-theme="day"]{--bg:#fff8f1;--text:#2b0a12;--muted:#7a4a52;--glass:rgba(255,255,255,.7);--border:rgba(200,16,46,.14)}
+html[data-theme="night"]{--bg:#150409;--text:#fff6f1;--muted:#f0c3c9;--glass:rgba(255,255,255,.08);--border:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Manrope",system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;padding:24px 18px 60px}
+.wrap{max-width:960px;margin:0 auto}
+h1,h2{font-family:"Fraunces",Georgia,serif}
+h1{font-size:2rem;margin:8px 0 4px}
+p{color:var(--muted)}
+a{color:var(--gold)}
+.card{background:var(--glass);border:1px solid var(--border);border-radius:20px;padding:22px;margin-top:18px;backdrop-filter:blur(14px)}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.total{background:var(--glass);border:1px solid var(--border);border-radius:18px;padding:18px;text-align:center}
+.total b{display:block;font-family:"Fraunces",Georgia,serif;font-size:1.7rem;color:var(--gold)}
+.total span{font-size:.85rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.95rem}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--border)}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.badge{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:800}
+.paid{background:#1d7a3a;color:#fff}.pending{background:#b8860b;color:#fff}.manual{background:#7a4a52;color:#fff}.failed{background:#8f0b20;color:#fff}.cancelled{background:#555;color:#fff}
+.notice{border:1px solid rgba(245,179,1,.55);background:rgba(245,179,1,.12);border-radius:16px;padding:18px;margin-top:18px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;margin-top:14px}
+@media(max-width:640px){table{font-size:.85rem}th:nth-child(4),td:nth-child(4){display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="index.html">← Retour au site Noël Solidarité</a></p>
+  <h1>🎄 Tableau de bord des dons</h1>
+  <p>Réservé aux organisateurs — Noël Solidarité, Abomey 2026. Les dons en nature se suivent sur WhatsApp (+229 01 92 89 68 05).</p>
+
+  <div id="notice" class="notice" style="display:none"></div>
+
+  <div class="totals">
+    <div class="total"><b id="tCount">—</b><span>Dons enregistrés</span></div>
+    <div class="total"><b id="tTotal">—</b><span>Total (FCFA)</span></div>
+    <div class="total"><b id="tPaid">—</b><span>Payés en ligne (FCFA)</span></div>
+  </div>
+
+  <div class="card">
+    <h2>Dons récents</h2>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Date</th><th>Donateur</th><th>Montant</th><th>Opérateur</th><th>Référence</th><th>Statut</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6">Chargement…</td></tr></tbody>
+    </table>
+    </div>
+    <button type="button" id="refreshBtn">↻ Actualiser</button>
+  </div>
+  <p style="margin-top:16px;font-size:.88rem">Les preuves (captures d'écran) arrivent pour l'instant sur WhatsApp. Le statut « manual » signifie : don déclaré manuellement, à vérifier avec la capture reçue. Le statut « paid » signifie : paiement confirmé par Sebpay.</p>
+</div>
+<script>
+var fmt = function(n){ return Number(n || 0).toLocaleString('fr-FR'); };
+function badge(s){
+  var label = {paid:'Payé', pending:'En attente', manual:'Manuel', failed:'Échoué', cancelled:'Annulé'}[s] || s;
+  return '<span class="badge ' + s + '">' + label + '</span>';
+}
+function load(){
+  var rows = document.getElementById('rows');
+  rows.innerHTML = '<tr><td colspan="6">Chargement…</td></tr>';
+  fetch('/api/donations/list').then(function(r){ return r.json(); }).then(function(d){
+    var notice = document.getElementById('notice');
+    if (!d.configured) {
+      notice.style.display = 'block';
+      notice.innerHTML = '<b>Base de données non configurée.</b><br>' + (d.message || '') +
+        '<br>Étapes : créer une base Vercel Postgres (ou Neon), appliquer <code>db/schema.sql</code>, ' +
+        'puis renseigner <code>DATABASE_URL</code> dans Vercel &gt; Settings &gt; Environment Variables. ' +
+        'En attendant, les dons se suivent sur WhatsApp. Voir le README, section « Activation Sebpay ».';
+      document.getElementById('tCount').textContent = '0';
+      document.getElementById('tTotal').textContent = '0';
+      document.getElementById('tPaid').textContent = '0';
+      rows.innerHTML = '<tr><td colspan="6">Aucun don enregistré — base non configurée.</td></tr>';
+      return;
+    }
+    notice.style.display = 'none';
+    var t = d.totals || {};
+    document.getElementById('tCount').textContent = fmt(t.count);
+    document.getElementById('tTotal').textContent = fmt(t.total_amount);
+    document.getElementById('tPaid').textContent = fmt(t.paid_amount);
+    var list = d.donations || [];
+    if (!list.length) { rows.innerHTML = '<tr><td colspan="6">Aucun don enregistré pour l’instant.</td></tr>'; return; }
+    rows.innerHTML = list.map(function(x){
+      var date = x.created_at ? new Date(x.created_at).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric'}) : '—';
+      return '<tr><td>' + date + '</td><td><b>' + String(x.donor_name || '').replace(/</g,'&lt;') + '</b></td><td><b>' + fmt(x.amount) + '</b></td><td>' + String(x.operator || '').replace(/</g,'&lt;') + '</td><td>' + String(x.reference || '').replace(/</g,'&lt;') + '</td><td>' + badge(x.status) + '</td></tr>';
+    }).join('');
+  }).catch(function(){
+    rows.innerHTML = '<tr><td colspan="6">Impossible de charger les dons (réseau ou API indisponible).</td></tr>';
+  });
+}
+document.getElementById('refreshBtn').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>
