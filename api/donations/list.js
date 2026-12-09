@@ -1,13 +1,17 @@
 // GET /api/donations/list — liste des dons + totaux (tableau de bord).
+// Protégé : réservé aux organisateurs connectés (session tableau de bord,
+// voir api/lib/auth.js). Sans session valide : 401 { ok:false }.
 // Sans base : répond 200 avec configured:false et un message explicite,
 // pour que la page dashboard.html l'explique au lieu de casser.
 const { isDbConfigured, query } = require('../lib/db');
+const { requireDashboardAuth } = require('../lib/auth');
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     return res.status(405).json({ ok: false, error: 'method_not_allowed' });
   }
+  if (!requireDashboardAuth(req, res)) return;
   if (!isDbConfigured()) {
     return res.status(200).json({
       ok: true,

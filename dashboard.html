@@ -31,6 +31,12 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mut
 .paid{background:#1d7a3a;color:#fff}.pending{background:#b8860b;color:#fff}.manual{background:#7a4a52;color:#fff}.failed{background:#8f0b20;color:#fff}.cancelled{background:#555;color:#fff}
 .notice{border:1px solid rgba(245,179,1,.55);background:rgba(245,179,1,.12);border-radius:16px;padding:18px;margin-top:18px}
 button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font-family:"Manrope",sans-serif;font-weight:800;background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;margin-top:14px}
+input{width:100%;border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-family:"Manrope",sans-serif;font-size:1rem;background:var(--glass);color:var(--text);margin-top:10px}
+.login{max-width:420px;margin:40px auto 0;text-align:center}
+.login .card{padding:28px}
+.err{color:#ff8a9a;font-weight:700;margin-top:12px;min-height:1.4em}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.topbar button{margin-top:0}
 @media(max-width:640px){table{font-size:.85rem}th:nth-child(4),td:nth-child(4){display:none}}
 </style>
 </head>
@@ -39,6 +45,25 @@ button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font-family
   <p><a href="index.html">← Retour au site Noël Solidarité</a></p>
   <h1>🎄 Tableau de bord des dons</h1>
   <p>Réservé aux organisateurs — Noël Solidarité, Abomey 2026. Les dons en nature se suivent sur WhatsApp (+229 01 92 89 68 05).</p>
+
+  <div id="loginView" class="login" style="display:none">
+    <div class="card">
+      <h2>🔒 Tableau de bord des organisateurs</h2>
+      <p>Accès réservé aux organisateurs de Noël Solidarité. Entrez le mot de passe du tableau de bord.</p>
+      <form id="loginForm">
+        <input type="password" id="pw" placeholder="Mot de passe" autocomplete="current-password" required>
+        <button type="submit">Se connecter</button>
+      </form>
+      <p class="err" id="loginErr"></p>
+      <p style="font-size:.85rem">Tableau de bord non configuré ? Définir <code>DASHBOARD_PASSWORD</code> dans Vercel &gt; Settings &gt; Environment Variables, puis redéployer. Le mot de passe n'est jamais dans le site ni dans un message.</p>
+    </div>
+  </div>
+
+  <div id="dashView" style="display:none">
+  <div class="topbar">
+    <p style="margin:0">Connecté·e — session de 12 h.</p>
+    <button type="button" id="logoutBtn">Se déconnecter</button>
+  </div>
 
   <div id="notice" class="notice" style="display:none"></div>
 
@@ -59,9 +84,18 @@ button{cursor:pointer;border:0;border-radius:999px;padding:10px 20px;font-family
     <button type="button" id="refreshBtn">↻ Actualiser</button>
   </div>
   <p style="margin-top:16px;font-size:.88rem">Les preuves (captures d'écran) arrivent pour l'instant sur WhatsApp. Le statut « manual » signifie : don déclaré manuellement, à vérifier avec la capture reçue. Le statut « paid » signifie : paiement confirmé par Sebpay.</p>
+  </div>
 </div>
 <script>
 var fmt = function(n){ return Number(n || 0).toLocaleString('fr-FR'); };
+function showLogin(){
+  document.getElementById('loginView').style.display = 'block';
+  document.getElementById('dashView').style.display = 'none';
+}
+function showDash(){
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('dashView').style.display = 'block';
+}
 function badge(s){
   var label = {paid:'Payé', pending:'En attente', manual:'Manuel', failed:'Échoué', cancelled:'Annulé'}[s] || s;
   return '<span class="badge ' + s + '">' + label + '</span>';
@@ -69,7 +103,12 @@ function badge(s){
 function load(){
   var rows = document.getElementById('rows');
   rows.innerHTML = '<tr><td colspan="6">Chargement…</td></tr>';
-  fetch('/api/donations/list').then(function(r){ return r.json(); }).then(function(d){
+  fetch('/api/donations/list', { credentials: 'same-origin' }).then(function(r){
+    if (r.status === 401) { showLogin(); return null; }
+    return r.json();
+  }).then(function(d){
+    if (!d) return;
+    showDash();
     var notice = document.getElementById('notice');
     if (!d.configured) {
       notice.style.display = 'block';
@@ -99,6 +138,24 @@ function load(){
   });
 }
 document.getElementById('refreshBtn').addEventListener('click', load);
+document.getElementById('loginForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var err = document.getElementById('loginErr');
+  err.textContent = '';
+  fetch('/api/auth/login', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: document.getElementById('pw').value })
+  }).then(function(r){
+    if (!r.ok) { err.textContent = 'Mot de passe incorrect.'; return; }
+    document.getElementById('pw').value = '';
+    load();
+  }).catch(function(){ err.textContent = 'Impossible de se connecter (réseau ou API indisponible).'; });
+});
+document.getElementById('logoutBtn').addEventListener('click', function(){
+  fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).then(function(){ showLogin(); }).catch(function(){ showLogin(); });
+});
 load();
 </script>
 </body>

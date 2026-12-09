@@ -140,6 +140,8 @@ la base de données :
   si Sebpay est configuré, crée une session de checkout et renvoie
   `checkoutUrl` (redirection du donateur) ; sinon, flux manuel.
 - `api/donations/list.js` — GET, liste + totaux (utilisé par le tableau de bord).
+  **Protégé par mot de passe** : seuls les organisateurs connectés y ont
+  accès (session signée, cookie HttpOnly, 12 h — voir ci-dessous).
 - `api/donations/[id]/status.js` — GET, statut d'un don par id ou
   référence ; rafraîchit le statut auprès de Sebpay pour les dons
   en attente.
@@ -148,9 +150,16 @@ la base de données :
   confirmé par un GET API, jamais cru sur le seul webhook).
 - `api/lib/db.js` — Postgres (Vercel Postgres / Neon, voir ci-dessous).
 - `db/schema.sql` — tables `donations` et `webhook_deliveries`.
+- `api/auth/login.js` / `api/auth/logout.js` / `api/lib/auth.js` —
+  connexion au tableau de bord : le mot de passe est comparé en temps
+  constant avec la variable `DASHBOARD_PASSWORD`, puis une session
+  signée (HMAC-SHA256, 12 h) est posée en cookie HttpOnly.
 - `dashboard.html` — tableau de bord organisateurs (nom, montant,
-  opérateur, statut, date, référence, totaux). Si la base n'est pas
-  configurée, la page l'explique au lieu de casser.
+  opérateur, statut, date, référence, totaux). **Accès protégé par
+  mot de passe** : l'écran de connexion s'affiche d'abord, les dons
+  ne se chargent qu'après connexion, et un bouton « Se déconnecter »
+  est disponible. Si la base n'est pas configurée, la page l'explique
+  au lieu de casser.
 - `package.json` — dépendance `pg` (Postgres). `.env.example` — noms
   des variables seulement, jamais de valeurs.
 
@@ -226,7 +235,9 @@ au lieu de casser.
    Variables, renseigner `SEBPAY_PUBLIC_KEY`, `SEBPAY_SECRET_KEY`,
    `SEBPAY_WEBHOOK_SECRET`, `SEBPAY_ENVIRONMENT=production`,
    `SEBPAY_BASE_URL=https://newapi.sebpay.africa/api/v1`,
-   `DATABASE_URL`, `APP_URL=https://noel-solidarite-abomey.vercel.app`.
+   `DATABASE_URL`, `APP_URL=https://noel-solidarite-abomey.vercel.app`
+   et `DASHBOARD_PASSWORD` (mot de passe du tableau de bord, choisi
+   par l'organisatrice — voir « Tableau de bord protégé » ci-dessous).
    Redéployer après chaque ajout.
 5. **Test réel de 100 FCFA** : ⚠️ **c'est un vrai paiement, pas un
    test sandbox** — l'environnement est la production. Faire un don
@@ -244,6 +255,28 @@ au lieu de casser.
 8. **Ne jamais** mettre de clé dans le repo, dans un commit, ni dans
    un message. Si une clé fuite, la révoquer immédiatement dans le
    tableau de bord Sebpay et en générer une nouvelle.
+
+### Tableau de bord protégé par mot de passe
+
+Le tableau de bord (`dashboard.html`, liste des dons et totaux) n'est
+plus accessible à tout le monde : il demande un mot de passe.
+
+- **Mot de passe** : choisi par l'organisatrice, à définir dans
+  Vercel > Settings > Environment Variables sous le nom
+  `DASHBOARD_PASSWORD`, puis redéployer. Ne jamais le mettre dans le
+  repo, ni l'envoyer par WhatsApp ou par chat.
+- **Fonctionnement** : l'écran de connexion s'affiche d'abord sur
+  `dashboard.html` ; après connexion, une session signée (cookie
+  HttpOnly, 12 h) donne accès à la liste des dons. Sans
+  `DASHBOARD_PASSWORD` configuré, la connexion est impossible et la
+  page l'indique. Un bouton « Se déconnecter » efface la session.
+- **Technique** : `api/auth/login.js` (comparaison en temps constant,
+  SHA-256 des deux côtés), `api/auth/logout.js`,
+  `api/lib/auth.js` (session `expiry.HMAC-SHA256(expiry)`,
+  vérification en temps constant), `api/donations/list.js` protégé
+  par `requireDashboardAuth`. Les API publiques restent publiques :
+  création de don (`create.js`), statut (`status.js`) et webhooks
+  Sebpay ne passent pas par le tableau de bord.
 
 ## Paiement direct MTN MoMo — remplacé par Sebpay
 
