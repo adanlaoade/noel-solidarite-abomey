@@ -184,6 +184,7 @@ html[data-theme="night"] .tag{color:var(--gold-2)}
 .amounts button{cursor:pointer;flex:1;min-width:104px;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);border-radius:16px;padding:15px 10px;font-family:"Manrope",sans-serif;font-weight:800;font-size:1.05rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .25s,box-shadow .25s,background .25s,border-color .25s}
 .amounts button:hover{transform:translateY(-3px) scale(1.03);border-color:rgba(245,179,1,.6)}
 .amounts button.active{border-color:transparent;background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;transform:scale(1.05);box-shadow:0 12px 26px rgba(200,16,46,.45)}
+.amounts button:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
 label{display:block;font-weight:800;margin-top:18px;font-size:.95rem}
 input,select{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--glass-border);background:var(--input-bg);color:var(--text);font-size:1rem;font-family:"Manrope",sans-serif;margin-top:7px;transition:border-color .2s,box-shadow .2s;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,179,1,.28)}
@@ -442,15 +443,16 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       </div>
       <label>Comment souhaitez-vous payer ?</label>
       <div class="amounts" id="payMethodRow">
-        <button type="button" data-method="online" class="active">💳 Payer en ligne (Sebpay)</button>
-        <button type="button" data-method="manual">📱 Payer manuellement</button>
+        <button type="button" data-method="online" disabled>💳 Payer en ligne (Sebpay)</button>
+        <button type="button" data-method="manual" class="active">📱 Payer manuellement</button>
       </div>
+      <p class="privacy">⚠️ Service Sebpay indisponible pour le moment — on gère ça après.</p>
       <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
-        <h3>💳 Payer en ligne, en sécurité</h3>
-        <p>Paiement sécurisé par Sebpay — MTN, Moov, Celtiis et Coris acceptés. Vous serez redirigé vers la page de paiement sécurisée Sebpay, puis vous reviendrez ici.</p>
+        <h3>💳 Payer en ligne (Sebpay)</h3>
+        <p>⚠️ Service Sebpay indisponible pour le moment — on gère ça après. En attendant, payez manuellement par Mobile Money ci-dessous.</p>
         <p>Votre don : <span class="num" id="sumAmountOnline">5 000 FCFA</span></p>
         <div class="cta-row" style="justify-content:center">
-          <button class="btn btn-red" type="button" id="payOnlineBtn">💳 Payer en ligne avec Sebpay</button>
+          <button class="btn btn-red" type="button" id="payOnlineBtn" disabled>💳 Payer en ligne avec Sebpay</button>
         </div>
         <p id="payOnlineMsg" class="privacy" style="display:none"></p>
       </div>
@@ -464,7 +466,7 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <p style="margin-top:12px"><a href="https://wa.me/229192896805?text=Bonjour%2C%20je%20viens%20de%20faire%20un%20don%20No%C3%ABl%20Solidarit%C3%A9%20de%205%20000%20FCFA.%20Voici%20ma%20capture%20d%27%C3%A9cran." target="_blank" rel="noopener"><button class="btn btn-red" type="button" id="confirmBtn">Confirmer sur WhatsApp 📲</button></a></p>
         <p class="whatsapp-note">Après l'envoi, envoyez une capture d'écran du transfert sur WhatsApp pour confirmation.</p>
       </div>
-      <p class="privacy">💳 Paiement en ligne sécurisé par Sebpay, disponible : MTN, Moov, Celtiis et Coris. Vous pouvez aussi payer manuellement par Mobile Money, comme avant, et chaque don manuel est confirmé sur WhatsApp.</p>
+      <p class="privacy">⚠️ Le service de paiement en ligne Sebpay est indisponible pour le moment — on gère ça après. En attendant, payez manuellement par Mobile Money, comme avant, et chaque don manuel est confirmé sur WhatsApp.</p>
     </div>
   </div>
 </section>
@@ -801,10 +803,11 @@ document.getElementById('customAmount').addEventListener('input', function(e){
   document.getElementById(id).addEventListener('change', updateDon);
 });
 
-// --- Paiement en ligne Sebpay ---
-// Choix entre paiement en ligne (Sebpay, mis en avant) et paiement manuel
-// par Mobile Money (flux actuel, conservé tel quel).
-var payMethod = 'online';
+// --- Paiement en ligne Sebpay (indisponible pour le moment) ---
+// Le service Sebpay est désactivé temporairement : le choix en ligne est
+// grisé et le paiement manuel est le mode par défaut. Le code de paiement
+// en ligne reste en place pour la réactivation plus tard.
+var payMethod = 'manual';
 function showPayMethod(m){
   payMethod = m;
   document.querySelectorAll('#payMethodRow button').forEach(function(b){
@@ -879,7 +882,7 @@ document.getElementById('payOnlineBtn').addEventListener('click', function(){
     }
   });
 });
-showPayMethod('online');
+showPayMethod('manual');
 
 // --- Générateur d'affiche ---
 var badge = "J'y participe";
