@@ -35,6 +35,25 @@ Communauté Saint Thomas d'Aquin d'Abomey.
   jamais le navigateur. Ne pas utiliser la photo d'un enfant sans
   consentement.
 
+## Design v2 (refonte haut niveau, 2026-12-09)
+
+- Glassmorphism : cartes, header flottant, compte à rebours et panneau
+  de don en verre dépoli (backdrop-filter blur, bordures translucides,
+  ombres douces, reflets).
+- Typographie : Fraunces (titres, serif élégant) + Manrope (texte),
+  via Google Fonts. Titres avec dégradé rouge/or animé.
+- Motion design : neige douce, orbes de lumière flottantes, dégradés
+  animés, révélations au scroll (IntersectionObserver, cascade),
+  cartes qui se soulèvent au survol, boutons avec reflet animé
+  (shine), compte à rebours avec petite animation à chaque seconde,
+  marquee « Vêtements • Jouets • Vivres • Dons financiers »,
+  barre de progression du défilement. Transitions jour/nuit en 0,6 s.
+  Animations désactivées si `prefers-reduced-motion`.
+- Hero plein écran en deux colonnes : affiche en carte flottante
+  inclinée avec halo doré et pastilles de verre.
+- Thème jour (blanc cassé, rouge profond, or) / nuit (rouge nuit,
+  or lumineux, verre sombre), choix persisté en localStorage.
+
 ## Technique
 
 Site statique, sans build : un seul fichier `index.html` (HTML + CSS + JS
