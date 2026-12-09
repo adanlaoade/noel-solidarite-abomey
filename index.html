@@ -422,11 +422,13 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       <input id="donorName" type="text" placeholder="Votre nom complet">
       <label for="donorPhone">Votre téléphone</label>
       <input id="donorPhone" type="tel" placeholder="Ex. : 01 00 00 00 00">
-      <label for="operator">Envoyer par</label>
-      <select id="operator">
-        <option value="MTN MoMo">MTN MoMo — 01 52 11 13 36</option>
-        <option value="Celtiis">Celtiis — 01 41 63 01 36</option>
-      </select>
+      <div id="operatorRow">
+        <label for="operator">Envoyer par</label>
+        <select id="operator">
+          <option value="MTN MoMo">MTN MoMo — 01 52 11 13 36</option>
+          <option value="Celtiis">Celtiis — 01 41 63 01 36</option>
+        </select>
+      </div>
       <label>Comment souhaitez-vous payer ?</label>
       <div class="amounts" id="payMethodRow">
         <button type="button" data-method="online" class="active">💳 Payer en ligne (Sebpay)</button>
@@ -800,6 +802,12 @@ function showPayMethod(m){
   var manual = document.getElementById('manualBox');
   if (online) online.style.display = m === 'online' ? '' : 'none';
   if (manual) manual.style.display = m === 'manual' ? '' : 'none';
+  // "Envoyer par" ne sert qu'au paiement manuel : c'est là qu'on choisit
+  // à quel numéro envoyer l'argent. En ligne, l'opérateur se choisit sur
+  // la page Sebpay ; le champ est donc masqué (mais sa valeur reste
+  // envoyée à l'API, qui exige un opérateur valide même pour le checkout).
+  var opRow = document.getElementById('operatorRow');
+  if (opRow) opRow.style.display = m === 'manual' ? '' : 'none';
 }
 document.querySelectorAll('#payMethodRow button').forEach(function(b){
   b.addEventListener('click', function(){ showPayMethod(b.getAttribute('data-method')); });
@@ -823,7 +831,7 @@ document.getElementById('payOnlineBtn').addEventListener('click', function(){
     body: JSON.stringify({
       donorName: name,
       amount: amount,
-      operator: document.getElementById('operator').value,
+      operator: document.getElementById('operator').value || 'MTN MoMo',
       phone: document.getElementById('donorPhone').value.trim(),
       method: 'checkout'
     })
