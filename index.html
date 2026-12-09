@@ -89,6 +89,7 @@ header.top .bar{
 .btn-red:hover::after{left:130%}
 .btn-gold{background:linear-gradient(135deg,#ffd76a,#f5b301);color:#3a2400;box-shadow:0 12px 28px rgba(245,179,1,.4)}
 .btn-ghost{background:var(--glass);border:1px solid var(--glass-border);color:var(--text);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.btn:disabled{opacity:.7;cursor:wait;transform:none}
 .icon-btn{cursor:pointer;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.88rem;font-family:"Manrope",sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
 .icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 /* ---- Hero ---- */
@@ -406,6 +407,7 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
     <p class="lead reveal">Choisissez un montant, laissez vos coordonnées, et suivez les instructions de paiement.</p>
     <div class="garland mini" data-bulbs="16" aria-hidden="true"></div>
     <div class="donate-box reveal" style="text-align:left">
+      <div id="returnMsg" class="warn-note" style="display:none"></div>
       <label>Choisissez un montant (FCFA)</label>
       <div class="amounts" id="amounts">
         <button type="button" data-amount="1000">1 000</button>
@@ -424,7 +426,21 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <option value="MTN MoMo">MTN MoMo — 01 52 11 13 36</option>
         <option value="Celtiis">Celtiis — 01 41 63 01 36</option>
       </select>
-      <div class="summary">
+      <label>Comment souhaitez-vous payer ?</label>
+      <div class="amounts" id="payMethodRow">
+        <button type="button" data-method="online" class="active">💳 Payer en ligne (Sebpay)</button>
+        <button type="button" data-method="manual">📱 Payer manuellement</button>
+      </div>
+      <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
+        <h3>💳 Payer en ligne, en sécurité</h3>
+        <p>Paiement sécurisé par Sebpay — MTN, Moov, Celtiis et Coris acceptés. Vous serez redirigé vers la page de paiement sécurisée Sebpay, puis vous reviendrez ici.</p>
+        <p>Votre don : <span class="num" id="sumAmountOnline">5 000 FCFA</span></p>
+        <div class="cta-row" style="justify-content:center">
+          <button class="btn btn-red" type="button" id="payOnlineBtn">💳 Payer en ligne avec Sebpay</button>
+        </div>
+        <p id="payOnlineMsg" class="privacy" style="display:none"></p>
+      </div>
+      <div class="summary" id="manualBox">
         <h3>Finalisez votre don par Mobile Money</h3>
         <p>Votre don : <span class="num" id="sumAmount">5 000 FCFA</span></p>
         <p>Envoyez le montant au numéro de votre choix, au nom de <b>AGBOMAWADAN Diane</b> :</p>
@@ -434,7 +450,7 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <p style="margin-top:12px"><a href="https://wa.me/229192896805?text=Bonjour%2C%20je%20viens%20de%20faire%20un%20don%20No%C3%ABl%20Solidarit%C3%A9%20de%205%20000%20FCFA.%20Voici%20ma%20capture%20d%27%C3%A9cran." target="_blank" rel="noopener"><button class="btn btn-red" type="button" id="confirmBtn">Confirmer sur WhatsApp 📲</button></a></p>
         <p class="whatsapp-note">Après l'envoi, envoyez une capture d'écran du transfert sur WhatsApp pour confirmation.</p>
       </div>
-      <p class="privacy">Le paiement direct intégré (Sebpay) arrive bientôt — il est en cours de préparation. En attendant, ce flux manuel fonctionne et chaque don est confirmé sur WhatsApp.</p>
+      <p class="privacy">💳 Paiement en ligne sécurisé par Sebpay, disponible : MTN, Moov, Celtiis et Coris. Vous pouvez aussi payer manuellement par Mobile Money, comme avant, et chaque don manuel est confirmé sur WhatsApp.</p>
     </div>
   </div>
 </section>
@@ -615,10 +631,47 @@ document.querySelectorAll('[data-goto]').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.getAttribute('data-goto')); });
 });
 (function(){
-  var h = (location.hash || '#accueil').replace('#', '');
-  if (h === 'aider' || h === 'affiche' || h === 'confirmer') h = h === 'affiche' ? 'accueil' : 'don';
-  showTab(h);
+  var raw = (location.hash || '#accueil').replace('#', '');
+  var ref = null;
+  var q = raw.indexOf('?');
+  if (q !== -1) {
+    try { ref = new URLSearchParams(raw.slice(q + 1)).get('ref'); } catch(e){ ref = null; }
+    raw = raw.slice(0, q);
+  }
+  if (raw === 'aider' || raw === 'affiche' || raw === 'confirmer') raw = raw === 'affiche' ? 'accueil' : 'don';
+  showTab(raw);
+  // Retour après paiement Sebpay : redirect_url = /#don?ref=NS-...
+  if (ref && raw === 'don') checkReturnDon(ref);
 })();
+
+// --- Retour après paiement Sebpay : message de remerciement / suivi ---
+// Le statut affiché vient de l'API (rafraîchi auprès de Sebpay) : on ne
+// prétend jamais que le paiement a réussi tant que ce n'est pas confirmé.
+function checkReturnDon(ref){
+  var box = document.getElementById('returnMsg');
+  if (!box) return;
+  var safeRef = String(ref).replace(/</g, '&lt;');
+  box.style.display = 'block';
+  box.innerHTML = '⏳ Merci ! Votre don <b>' + safeRef + '</b> est en cours de vérification…';
+  fetch('/api/donations/' + encodeURIComponent(ref) + '/status').then(function(r){ return r.json(); }).then(function(d){
+    var don = d && d.donation;
+    if (!don) {
+      box.innerHTML = '⏳ Merci ! Votre don <b>' + safeRef + '</b> est en cours de vérification. Il sera confirmé dès que le paiement est validé.';
+      return;
+    }
+    var safeName = String(don.donor_name || '').replace(/</g, '&lt;');
+    var safeDonRef = String(don.reference || '').replace(/</g, '&lt;');
+    if (don.status === 'paid') {
+      box.innerHTML = '🎉 Merci <b>' + safeName + '</b> ! Votre don de <b>' + fmt(don.amount) + '</b> (réf. ' + safeDonRef + ') est confirmé. Merci, vous venez de redonner le sourire à un enfant. ❤️';
+    } else if (don.status === 'failed' || don.status === 'cancelled') {
+      box.innerHTML = '😔 Votre paiement (réf. ' + safeDonRef + ') n’a pas abouti. Vous pouvez réessayer en ligne ou payer manuellement par Mobile Money.';
+    } else {
+      box.innerHTML = '⏳ Merci ! Votre don de <b>' + fmt(don.amount) + '</b> (réf. ' + safeDonRef + ') est en cours de vérification. Il sera confirmé dès que le paiement est validé.';
+    }
+  }).catch(function(){
+    box.innerHTML = '⏳ Merci ! Votre don <b>' + safeRef + '</b> est en cours de vérification. Il sera confirmé dès que le paiement est validé.';
+  });
+}
 
 // --- Guirlande lumineuse : fil en vagues SVG + ampoules placées le long du fil ---
 function buildGarland(el){
@@ -704,6 +757,8 @@ var amount = 5000;
 var fmt = function(n){ return n.toLocaleString('fr-FR') + ' FCFA'; };
 function updateDon(){
   document.getElementById('sumAmount').textContent = fmt(amount);
+  var so = document.getElementById('sumAmountOnline');
+  if (so) so.textContent = fmt(amount);
   var name = document.getElementById('donorName').value.trim();
   var op = document.getElementById('operator').value;
   var msg = 'Bonjour, je viens de faire un don Noël Solidarité de ' + fmt(amount) + ' par ' + op + (name ? ' (' + name + ')' : '') + '. Voici ma capture d\u2019écran.';
@@ -730,6 +785,61 @@ document.getElementById('customAmount').addEventListener('input', function(e){
   document.getElementById(id).addEventListener('input', updateDon);
   document.getElementById(id).addEventListener('change', updateDon);
 });
+
+// --- Paiement en ligne Sebpay ---
+// Choix entre paiement en ligne (Sebpay, mis en avant) et paiement manuel
+// par Mobile Money (flux actuel, conservé tel quel).
+var payMethod = 'online';
+function showPayMethod(m){
+  payMethod = m;
+  document.querySelectorAll('#payMethodRow button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-method') === m);
+  });
+  var online = document.getElementById('onlineBox');
+  var manual = document.getElementById('manualBox');
+  if (online) online.style.display = m === 'online' ? '' : 'none';
+  if (manual) manual.style.display = m === 'manual' ? '' : 'none';
+}
+document.querySelectorAll('#payMethodRow button').forEach(function(b){
+  b.addEventListener('click', function(){ showPayMethod(b.getAttribute('data-method')); });
+});
+function payOnlineError(msg){
+  var el = document.getElementById('payOnlineMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+document.getElementById('payOnlineBtn').addEventListener('click', function(){
+  var btn = document.getElementById('payOnlineBtn');
+  var name = document.getElementById('donorName').value.trim();
+  if (name.length < 2) { payOnlineError('⚠️ Écrivez votre nom (au moins 2 caractères) avant de payer en ligne.'); return; }
+  if (!amount || amount < 100) { payOnlineError('⚠️ Choisissez un montant d’au moins 100 FCFA.'); return; }
+  document.getElementById('payOnlineMsg').style.display = 'none';
+  btn.disabled = true;
+  btn.textContent = '⏳ Redirection vers le paiement sécurisé…';
+  fetch('/api/donations/create', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      donorName: name,
+      amount: amount,
+      operator: document.getElementById('operator').value,
+      phone: document.getElementById('donorPhone').value.trim(),
+      method: 'checkout'
+    })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    var url = d && d.payment && d.payment.checkoutUrl;
+    if (url) { window.location.href = url; return; }
+    var err = (d && d.payment && d.payment.message) || (d && d.message) || 'Le paiement en ligne n’a pas pu démarrer.';
+    btn.disabled = false;
+    btn.textContent = '💳 Payer en ligne avec Sebpay';
+    payOnlineError('⚠️ ' + err + ' Vous pouvez aussi payer manuellement par Mobile Money : choisissez « 📱 Payer manuellement » ci-dessus.');
+  }).catch(function(){
+    btn.disabled = false;
+    btn.textContent = '💳 Payer en ligne avec Sebpay';
+    payOnlineError('⚠️ Impossible de joindre le serveur de paiement. Vérifiez votre connexion, ou payez manuellement par Mobile Money : choisissez « 📱 Payer manuellement » ci-dessus.');
+  });
+});
+showPayMethod('online');
 
 // --- Générateur d'affiche ---
 var badge = "J'y participe";
