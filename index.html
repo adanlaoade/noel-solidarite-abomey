@@ -199,6 +199,17 @@ input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 
 .badge-row button:hover{transform:translateY(-2px) scale(1.03)}
 .badge-row button.active{border-color:transparent;background:linear-gradient(135deg,#ffd76a,#f5b301);color:#3a2400;box-shadow:0 10px 24px rgba(245,179,1,.45)}
 #posterCanvas{width:100%;max-width:420px;margin:20px auto;display:block;border-radius:20px;box-shadow:var(--shadow);background:#c8102e;border:1px solid rgba(255,215,106,.5)}
+
+/* ---- Représentants par établissement ---- */
+.reps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;text-align:left}
+.rep-card ul{list-style:none;margin-top:12px}
+.rep-card li{padding:8px 0;border-top:1px solid var(--glass-line);font-weight:700;font-size:.98rem}
+.rep-card li:first-child{border-top:0}
+.rep-card p{font-size:.92rem}
+/* ---- Confirmation de don : preuve + reçu ---- */
+.proof-preview{max-width:340px;width:100%;border-radius:18px;margin-top:14px;display:none;border:1px solid var(--glass-border);box-shadow:var(--shadow-sm)}
+#receiptCanvas{width:100%;max-width:460px;margin:20px auto;display:block;border-radius:20px;box-shadow:var(--shadow);background:#fff8f1;border:1px solid rgba(245,179,1,.5)}
+.warn-note{background:linear-gradient(135deg,rgba(245,179,1,.16),rgba(200,16,46,.08));border:1px solid rgba(245,179,1,.5);border-radius:16px;padding:14px 16px;font-size:.92rem;margin-top:16px;text-align:left}
 /* ---- Organisateurs ---- */
 .organizers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
 .org-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:var(--radius);padding:32px 26px;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--shadow-sm);text-align:center;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
@@ -321,6 +332,21 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   </div>
 </section>
 
+<section id="representants">
+  <div class="wrap center">
+    <span class="eyebrow2 reveal">🤝 Nos représentants</span>
+    <h2 class="reveal">Relais <span class="u">par établissement</span></h2>
+    <p class="lead reveal">Pour les dons en nature (vêtements, jouets, vivres), rapprochez-vous du représentant de votre école.</p>
+    <div class="reps">
+      <div class="card rep-card reveal"><div class="emoji">🎓</div><h3>ENSGMM</h3><ul><li>ADANLAO Adéyinka Laurinda</li><li>SOTOHOU Scoth</li><li>KEKE Rolande</li><li>Yasmine</li></ul></div>
+      <div class="card rep-card reveal"><div class="emoji">🎓</div><h3>ENSGEP</h3><ul><li>MONLADE Ella Maria</li><li>GNEDJI Fabius</li><li>DJROLO Mirabelle</li><li>HOUETO Mélissa</li></ul></div>
+      <div class="card rep-card reveal"><div class="emoji">🎓</div><h3>ENSTP</h3><ul><li>LOKOSSOU Charlène</li><li>DAHATO Charbel</li><li>Marie Louange</li><li>SOUMANOU Salimatou</li></ul></div>
+      <div class="card rep-card reveal"><div class="emoji">🎓</div><h3>INSPEI</h3><ul><li>SOSSOU Hosana</li><li>MENSAH Éloïse</li></ul></div>
+    </div>
+    <p class="whatsapp-note reveal">Pour toute question, contactez-nous sur WhatsApp : <a href="https://wa.me/229192896805" target="_blank" rel="noopener"><b>+229 01 92 89 68 05</b></a></p>
+  </div>
+</section>
+
 <section id="don">
   <div class="wrap center">
     <span class="eyebrow2 reveal">❤️ Faire un don</span>
@@ -357,6 +383,50 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <p class="whatsapp-note">Après l'envoi, envoyez une capture d'écran du transfert sur WhatsApp pour confirmation.</p>
       </div>
       <p class="privacy">Le paiement direct intégré MTN MoMo arrive bientôt — il demande un compte MTN MoMo Business. En attendant, ce flux manuel fonctionne et chaque don est confirmé sur WhatsApp.</p>
+    </div>
+  </div>
+</section>
+
+<section id="confirmer">
+  <div class="wrap center">
+    <span class="eyebrow2 reveal">✅ J'ai fait mon don</span>
+    <h2 class="reveal">Confirmer <span class="u">mon don</span></h2>
+    <p class="lead reveal">Vous avez envoyé votre don par Mobile Money ? Envoyez votre preuve aux organisateurs et recevez votre reçu de remerciement.</p>
+    <div class="donate-box reveal" style="text-align:left">
+      <label for="confirmName">Votre nom</label>
+      <input id="confirmName" type="text" placeholder="Votre nom complet">
+      <label>Montant du don (FCFA)</label>
+      <div class="amounts" id="confirmAmounts">
+        <button type="button" data-amount="1000">1 000</button>
+        <button type="button" data-amount="2000">2 000</button>
+        <button type="button" data-amount="5000" class="active">5 000</button>
+        <button type="button" data-amount="10000">10 000</button>
+      </div>
+      <label for="confirmCustom">Ou un montant libre (FCFA)</label>
+      <input id="confirmCustom" type="number" min="100" step="100" placeholder="Ex. : 7500">
+      <label for="confirmOperator">Opérateur utilisé</label>
+      <select id="confirmOperator">
+        <option value="MTN MoMo">MTN MoMo — 01 52 11 13 36</option>
+        <option value="Celtiis">Celtiis — 01 41 63 01 36</option>
+      </select>
+      <label for="proofInput">Votre capture d'écran du paiement</label>
+      <input id="proofInput" type="file" accept="image/*">
+      <p class="privacy">Votre capture ne quitte pas votre téléphone tant que vous ne l'envoyez pas vous-même : elle est affichée ici uniquement pour vérifier qu'il s'agit de la bonne image.</p>
+      <img id="proofPreview" class="proof-preview" alt="Aperçu de votre capture d'écran">
+      <p id="proofMsg" class="privacy" style="display:none"></p>
+      <div class="warn-note">📲 <b>Important :</b> WhatsApp ne permet pas d'envoyer une photo automatiquement depuis un site. Quand la conversation WhatsApp s'ouvre, <b>joignez vous-même votre capture d'écran</b> dans le message, comme une photo.</div>
+      <div class="cta-row" style="justify-content:center;margin-top:22px">
+        <button class="btn btn-red" type="button" id="sendProofBtn">Envoyer la preuve sur WhatsApp 📲</button>
+      </div>
+      <div style="margin-top:26px;border-top:1px solid var(--glass-line);padding-top:22px">
+        <h3 style="font-size:1.3rem">Votre reçu de remerciement</h3>
+        <p class="privacy" style="text-align:left">Ce reçu est généré dans votre navigateur, à partir des informations ci-dessus. C'est un reçu de remerciement : il devient valable après vérification de votre capture par les organisateurs.</p>
+        <canvas id="receiptCanvas" width="1080" height="1350"></canvas>
+        <div class="cta-row" style="justify-content:center">
+          <button class="btn btn-gold" type="button" id="downloadReceipt">⬇️ Télécharger mon reçu (PNG)</button>
+        </div>
+      </div>
+      <p class="privacy">Il n'y a pas encore de tableau de bord en ligne : les dons sont suivis par les organisateurs sur WhatsApp, en attendant une prochaine étape avec un serveur.</p>
     </div>
   </div>
 </section>
@@ -675,6 +745,130 @@ document.getElementById('downloadPoster').addEventListener('click', function(){
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
   }, 'image/png');
 });
+
+// --- Confirmer mon don : preuve + reçu de remerciement (100 % dans le navigateur) ---
+var confirmAmount = 5000;
+var proofChosen = false;
+function fmtConfirm(n){ return n.toLocaleString('fr-FR') + ' FCFA'; }
+function confirmDateStr(){
+  return new Date().toLocaleDateString('fr-FR', {day:'2-digit', month:'long', year:'numeric'});
+}
+function wrapText(ctx, text, x, y, maxW, lh){
+  var words = String(text).split(' ');
+  var line = '', lines = [];
+  words.forEach(function(w){
+    var t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; }
+    else { line = t; }
+  });
+  if (line) lines.push(line);
+  lines.forEach(function(l, i){ ctx.fillText(l, x, y + i * lh); });
+  return y + lines.length * lh;
+}
+function drawReceipt(){
+  var c = document.getElementById('receiptCanvas');
+  if (!c) return;
+  var ctx = c.getContext('2d');
+  var W = 1080, H = 1350;
+  var g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#fff8f1'); g.addColorStop(1, '#ffece4');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#f5b301'; ctx.lineWidth = 10; ctx.strokeRect(26, 26, W - 52, H - 52);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#c8102e'; ctx.font = '900 72px Fraunces, Georgia, serif';
+  ctx.fillText('Noël Solidarité', W/2, 175);
+  ctx.fillStyle = '#7a4a52'; ctx.font = '600 34px Manrope, Arial, sans-serif';
+  ctx.fillText('Reçu de remerciement', W/2, 240);
+  ctx.fillStyle = '#f5b301'; ctx.fillRect(W/2 - 120, 275, 240, 6);
+  ctx.font = '110px Manrope, Arial, sans-serif';
+  ctx.fillText('🎄', W/2, 425);
+  var name = document.getElementById('confirmName').value.trim() || 'Cher donateur / Chère donatrice';
+  ctx.fillStyle = '#2b0a12'; ctx.font = '700 44px Manrope, Arial, sans-serif';
+  ctx.fillText('Merci beaucoup,', W/2, 525);
+  ctx.font = (name.length > 26 ? '900 40px' : '900 52px') + ' Fraunces, Georgia, serif';
+  ctx.fillStyle = '#c8102e';
+  wrapText(ctx, name, W/2, 600, 900, 62);
+  ctx.fillStyle = '#2b0a12'; ctx.font = '600 44px Manrope, Arial, sans-serif';
+  wrapText(ctx, 'vous venez de redonner le sourire à un enfant.', W/2, 700, 900, 58);
+  ctx.fillStyle = '#c8102e'; ctx.font = '900 92px Fraunces, Georgia, serif';
+  ctx.fillText(fmtConfirm(confirmAmount), W/2, 880);
+  var op = document.getElementById('confirmOperator').value;
+  ctx.fillStyle = '#7a4a52'; ctx.font = '700 38px Manrope, Arial, sans-serif';
+  ctx.fillText('par ' + op + ' — le ' + confirmDateStr(), W/2, 950);
+  ctx.fillStyle = '#f5b301'; ctx.fillRect(W/2 - 120, 995, 240, 6);
+  ctx.fillStyle = '#2b0a12'; ctx.font = '600 32px Manrope, Arial, sans-serif';
+  wrapText(ctx, 'Au profit des enfants de l’Orphelinat Saint Enfant Jésus d’Abomey (OSCP)', W/2, 1065, 900, 46);
+  ctx.fillStyle = '#7a4a52'; ctx.font = '600 28px Manrope, Arial, sans-serif';
+  ctx.fillText('Club des Étudiantes Leaders de l’UNSTIM d’Abomey', W/2, 1180);
+  ctx.fillText('Communauté Saint Thomas d’Aquin d’Abomey', W/2, 1220);
+  ctx.fillStyle = '#c8102e'; ctx.font = 'italic 600 26px Manrope, Arial, sans-serif';
+  wrapText(ctx, 'Reçu de remerciement — valable après vérification de votre capture par les organisateurs.', W/2, 1275, 920, 36);
+}
+document.querySelectorAll('#confirmAmounts button').forEach(function(b){
+  b.addEventListener('click', function(){
+    document.querySelectorAll('#confirmAmounts button').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    document.getElementById('confirmCustom').value = '';
+    confirmAmount = parseInt(b.getAttribute('data-amount'), 10);
+    drawReceipt();
+  });
+});
+document.getElementById('confirmCustom').addEventListener('input', function(e){
+  var v = parseInt(e.target.value, 10);
+  if (v > 0) {
+    confirmAmount = v;
+    document.querySelectorAll('#confirmAmounts button').forEach(function(x){ x.classList.remove('active'); });
+    drawReceipt();
+  }
+});
+document.getElementById('confirmName').addEventListener('input', drawReceipt);
+document.getElementById('confirmOperator').addEventListener('change', drawReceipt);
+// Si le nom a déjà été saisi dans la section Faire un don, le reprendre ici.
+document.getElementById('donorName').addEventListener('input', function(e){
+  var cn = document.getElementById('confirmName');
+  if (!cn.value.trim()) { cn.value = e.target.value; drawReceipt(); }
+});
+document.getElementById('proofInput').addEventListener('change', function(e){
+  var f = e.target.files && e.target.files[0];
+  var msg = document.getElementById('proofMsg');
+  if (!f) { proofChosen = false; return; }
+  proofChosen = true;
+  var r = new FileReader();
+  r.onload = function(ev){
+    var img = document.getElementById('proofPreview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    msg.textContent = 'Capture choisie : ' + f.name + ' — vérifiez qu’il s’agit bien de votre paiement.';
+    msg.style.display = 'block';
+  };
+  r.readAsDataURL(f);
+});
+document.getElementById('sendProofBtn').addEventListener('click', function(){
+  var msg = document.getElementById('proofMsg');
+  if (!proofChosen) {
+    msg.textContent = '⚠️ Choisissez d’abord votre capture d’écran du paiement, puis envoyez.';
+    msg.style.display = 'block';
+    document.getElementById('proofInput').focus();
+    return;
+  }
+  var name = document.getElementById('confirmName').value.trim() || 'un donateur / une donatrice';
+  var op = document.getElementById('confirmOperator').value;
+  var text = 'Bonjour, je confirme mon don Noël Solidarité : ' + name + ' — ' + fmtConfirm(confirmAmount) + ' par ' + op + ', le ' + confirmDateStr() + '. Je joins ma capture d’écran dans ce message.';
+  window.open('https://wa.me/229192896805?text=' + encodeURIComponent(text), '_blank');
+});
+document.getElementById('downloadReceipt').addEventListener('click', function(){
+  drawReceipt();
+  var c = document.getElementById('receiptCanvas');
+  c.toBlob(function(blob){
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'noel-solidarite-recu.png';
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+  }, 'image/png');
+});
+drawReceipt();
+
 </script>
 </body>
 </html>
