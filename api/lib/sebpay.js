@@ -44,6 +44,10 @@ const PRODUCTION_BASE_URL_ALT = 'https://newapi.sebpay.bj/api/v1';
 
 const WEBHOOK_SIGNATURE_HEADER = 'x-sebpay-webhook-signature';
 const WEBHOOK_MAX_AGE_SECONDS = 300; // 5 minutes, selon la doc Sebpay.
+// Délai maximal d'un appel à l'API Sebpay : sans timeout, un appel lent
+// bloque la fonction serverless jusqu'à ce que Vercel la coupe (~15 s)
+// et le donateur voit un vague "problème de serveur".
+const SEBPAY_REQUEST_TIMEOUT_MS = 10000;
 
 // Codes opérateurs Sebpay (doc V2, Bénin).
 const OPERATOR_CODES = {
@@ -121,9 +125,13 @@ async function sebpayRequest(path, { method = 'GET', body = null } = {}) {
         'X-Secret-Key': c.secretKey,
       },
       body: body === null ? undefined : JSON.stringify(body),
+      signal: AbortSignal.timeout(SEBPAY_REQUEST_TIMEOUT_MS),
     });
   } catch (err) {
-    return { ok: false, configured: true, error: 'sebpay_network_error', message: 'Impossible de joindre Sebpay : ' + err.message };
+    if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      return { ok: false, configured: true, error: 'sebpay_timeout', message: 'Sebpay ne répond pas pour le moment (délai dépassé). Réessayez dans quelques instants ou utilisez le paiement manuel par Mobile Money.' };
+    }
+    return { ok: false, configured: true, error: 'sebpay_network_error', message: 'Impossible de joindre Sebpay. Réessayez dans quelques instants ou utilisez le paiement manuel par Mobile Money.' };
   }
   let data = null;
   try { data = await res.json(); } catch (e) { data = null; }

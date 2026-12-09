@@ -71,51 +71,72 @@ module.exports = async (req, res) => {
     });
   }
 
+  // 1) Enregistrement du don en base. Un échec ici (table manquante,
+  // base injoignable, délai dépassé) est une erreur base de données :
+  // on le dit clairement au lieu d'un vague "server_error".
+  let donation;
   try {
     const inserted = await query(
       'INSERT INTO donations (reference, donor_name, amount, operator, phone, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, reference, donor_name, amount, operator, status, created_at',
       [reference, donorName, amount, operator, phone || null, 'manual']
     );
-    let donation = inserted.rows[0];
+    donation = inserted.rows[0];
+  } catch (err) {
+    if (err.code === 'DB_NOT_CONFIGURED') return dbNotConfiguredResponse(res);
+    console.error('create donation db error', err && err.code ? err.code : err);
+    return res.status(500).json({
+      ok: false,
+      error: 'db_error',
+      message: 'Base de données indisponible ou tables manquantes : vérifiez que la base Postgres est liée au projet et que db/schema.sql a été appliqué. En attendant, utilisez le paiement manuel par Mobile Money.',
+    });
+  }
 
-    // Paiement direct Sebpay (Hosted Checkout par défaut).
-    // La collecte directe exige un téléphone ; sans lui, on retombe
-    // sur le flux manuel avec une explication claire.
-    let payment = { ok: false, configured: false, error: 'manual_flow', message: 'Flux manuel choisi.' };
-    if (method !== 'manual' && isSebpayConfigured()) {
-      if (method === 'collection' && !phone) {
-        payment = { ok: false, configured: true, error: 'missing_phone', message: 'Numéro de téléphone requis pour la collecte directe — utilisez le checkout ou le flux manuel.' };
-      } else {
+  // 2) Paiement direct Sebpay (Hosted Checkout par défaut).
+  // La collecte directe exige un téléphone ; sans lui, on retombe
+  // sur le flux manuel avec une explication claire.
+  // Un échec Sebpay ne casse pas la requête : la réponse contient
+  // l'erreur explicite et le flux manuel en secours.
+  let payment = { ok: false, configured: false, error: 'manual_flow', message: 'Flux manuel choisi.' };
+  if (method !== 'manual' && isSebpayConfigured()) {
+    if (method === 'collection' && !phone) {
+      payment = { ok: false, configured: true, error: 'missing_phone', message: 'Numéro de téléphone requis pour la collecte directe — utilisez le checkout ou le flux manuel.' };
+    } else {
+      try {
         payment = await createPayment({ reference, amount, operator, phone, donorName, donorEmail, method });
+      } catch (err) {
+        console.error('create donation sebpay error', err);
+        payment = { ok: false, configured: true, error: 'sebpay_error', message: 'Le service de paiement Sebpay ne répond pas pour le moment. Réessayez dans quelques instants ou utilisez le paiement manuel par Mobile Money.' };
       }
-    } else if (method !== 'manual') {
-      const { notConfiguredPayload } = require('../lib/sebpay');
-      payment = notConfiguredPayload();
     }
+  } else if (method !== 'manual') {
+    const { notConfiguredPayload } = require('../lib/sebpay');
+    payment = notConfiguredPayload();
+  }
 
-    // Succès Sebpay : le don passe en attente, avec la référence Sebpay,
-    // et la réponse contient l'URL de paiement (checkout) vers laquelle
-    // rediriger le donateur. Le flux manuel reste toujours indiqué.
-    if (payment.ok) {
-      const sebpayRef = payment.sessionId || payment.collectionId || null;
+  // Succès Sebpay : le don passe en attente, avec la référence Sebpay,
+  // et la réponse contient l'URL de paiement (checkout) vers laquelle
+  // rediriger le donateur. Le flux manuel reste toujours indiqué.
+  // Si cette mise à jour échoue, on renvoie quand même la réponse :
+  // le donateur a déjà son URL de paiement.
+  if (payment.ok) {
+    const sebpayRef = payment.sessionId || payment.collectionId || null;
+    try {
       const updated = await query(
         "UPDATE donations SET status = 'pending', sebpay_reference = $2, updated_at = now() WHERE reference = $1 " +
         'RETURNING id, reference, donor_name, amount, operator, status, sebpay_reference, created_at',
         [reference, sebpayRef]
       );
       if (updated.rows.length) donation = updated.rows[0];
+    } catch (err) {
+      console.error('create donation update error', err && err.code ? err.code : err);
     }
-
-    return res.status(201).json({
-      ok: true,
-      stored: true,
-      donation,
-      manual: MANUAL,
-      payment,
-    });
-  } catch (err) {
-    if (err.code === 'DB_NOT_CONFIGURED') return dbNotConfiguredResponse(res);
-    console.error('create donation error', err);
-    return res.status(500).json({ ok: false, error: 'server_error', message: 'Erreur serveur, réessayez ou utilisez le flux manuel WhatsApp.' });
   }
+
+  return res.status(201).json({
+    ok: true,
+    stored: true,
+    donation,
+    manual: MANUAL,
+    payment,
+  });
 };

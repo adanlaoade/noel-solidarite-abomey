@@ -31,6 +31,13 @@ function getPool() {
       connectionString: getDatabaseUrl(),
       ssl: { rejectUnauthorized: false },
       max: 5,
+      // Sans timeout, une connexion base bloquée (réseau, base suspendue,
+      // tables manquantes) laisse la fonction serverless pendre jusqu'à
+      // ce que Vercel la coupe : le donateur voit alors "problème de serveur"
+      // après ~15 s sans explication. On échoue vite et proprement.
+      connectionTimeoutMillis: 8000,
+      query_timeout: 10000,
+      statement_timeout: 10000,
     });
   }
   return pool;
