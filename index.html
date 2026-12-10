@@ -96,14 +96,15 @@ header.top .bar{
 .btn:disabled{opacity:.7;cursor:wait;transform:none}
 .icon-btn{cursor:pointer;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.88rem;font-family:"Manrope",sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
 .icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.burger-btn{font-size:1.35rem;line-height:1;padding:9px 16px;background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(200,16,46,.4)}
 /* ---- Hero ---- */
-.hero{position:relative;z-index:2;padding:72px 0 40px}
+.hero{position:relative;z-index:2;padding:88px 0 48px}
 .hero-center{max-width:860px;margin:0 auto;text-align:center}
 .hero-center .subtitle,.hero-center .orgs{margin-left:auto;margin-right:auto}
 .hero-center .countdown{max-width:640px;margin-left:auto;margin-right:auto}
 .hero-center .cd-label{text-align:center}
 .hero-center .cta-row,.hero-center .lights{justify-content:center}
-.hero-poster{max-width:560px;margin:34px auto 0}
+.hero-poster{max-width:560px;margin:0 auto}
 .hero-poster .poster{margin:0 auto}
 .hero::before{content:"";position:absolute;inset:-30px 0 auto;height:460px;background:radial-gradient(ellipse 62% 100% at 50% 0%,rgba(245,179,1,.30),transparent 70%);pointer-events:none}
 .scroll-cue{display:inline-block;margin-top:22px;font-size:2.1rem;line-height:1;color:var(--gold-deep);text-decoration:none;animation:bob 2.6s ease-in-out infinite}
@@ -117,7 +118,7 @@ h1 em{font-style:italic;font-weight:700}
 .subtitle b{color:var(--text)}
 .orgs{margin-top:16px;color:var(--muted);max-width:560px;font-size:.99rem}
 /* Compte à rebours en cartes de verre */
-.countdown{display:flex;gap:12px;flex-wrap:wrap;margin:32px 0 6px}
+.countdown{display:flex;gap:12px;flex-wrap:wrap;margin:40px 0 6px}
 .cd{flex:1;min-width:86px;background:var(--glass);border:1px solid var(--glass-border);border-radius:22px;padding:16px 8px 13px;text-align:center;backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--shadow-sm);transition:transform .3s,border-color .3s}
 .cd:hover{transform:translateY(-4px);border-color:rgba(245,179,1,.6)}
 .cd b{display:block;font-family:"Fraunces",Georgia,serif;font-size:2.3rem;font-weight:900;line-height:1;background:linear-gradient(180deg,var(--red-2),var(--gold-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -235,22 +236,25 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
 .music-note{font-size:.85rem;color:var(--muted);text-align:center;margin-top:12px}
 
 /* ---- v5 : onglets ---- */
-.tabnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:1120px;margin:10px auto 0;padding:0 14px}
+.tabnav{display:none;position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 28px));flex-direction:column;gap:8px;padding:12px;background:var(--header-bg);border:1px solid var(--glass-border);border-radius:24px;backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);box-shadow:var(--shadow);z-index:60}
+.tabnav.open{display:flex}
+.tabnav .tab-btn{width:100%;text-align:left;padding:16px 20px;font-size:1.05rem;border-radius:18px}
 .tab-btn{cursor:pointer;border:1px solid var(--glass-border);background:var(--header-bg);color:var(--text);border-radius:999px;padding:10px 18px;font-family:"Manrope",sans-serif;font-weight:800;font-size:.92rem;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);transition:transform .2s,background .25s,color .25s,box-shadow .2s}
 .tab-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 .tab-btn.active{background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(200,16,46,.4)}
 .tabpanel{display:none}
 .tabpanel.active{display:block}
-.tabpanel section{padding:56px 0}
-.tabpanel .hero{padding:56px 0 32px}
+.tabpanel section{padding:72px 0}
+.tabpanel .hero{padding:72px 0 40px}
 /* ---- v5 : hero côte à côte (titre + affiche) ---- */
 .hero-wide{max-width:1180px}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:start}
-.hero-text{text-align:left}
-.hero-text .subtitle,.hero-text .orgs{margin-left:0;margin-right:0}
-.hero-text .countdown{margin-left:0;margin-right:0}
-.hero-text .cd-label{text-align:left}
-.hero-text .cta-row,.hero-text .lights{justify-content:flex-start}
+.hero-grid{display:flex;flex-direction:column;align-items:center;gap:44px}
+.hero-poster{order:-1}
+.hero-text{text-align:center}
+.hero-text .subtitle,.hero-text .orgs{margin-left:auto;margin-right:auto}
+.hero-text .countdown{margin-left:auto;margin-right:auto}
+.hero-text .cd-label{text-align:center}
+.hero-text .cta-row,.hero-text .lights{justify-content:center}
 .types-line{margin-top:14px;font-weight:800;font-size:1.02rem}
 .types-line::before{content:"";display:block;width:64px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--red-2),var(--gold));margin-bottom:12px}
 .hero-poster{margin:0}
@@ -318,9 +322,10 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
     <div class="controls">
       <button class="icon-btn music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Musique de Noël : cliquer pour écouter, recliquer pour couper le son" title="Musique de Noël">♪</button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer de thème">🌙 Nuit</button>
+      <button class="icon-btn burger-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Ouvrir le menu">☰</button>
     </div>
   </div>
-  <nav class="tabnav" aria-label="Navigation principale">
+  <nav class="tabnav" id="mainNav" aria-label="Navigation principale">
     <button class="tab-btn active" type="button" data-tab="accueil" aria-current="page">🏠 Accueil</button>
     <button class="tab-btn" type="button" data-tab="don">❤️ Faire un don</button>
     <button class="tab-btn" type="button" data-tab="representants">🤝 Représentants</button>
@@ -346,6 +351,12 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       <p class="orgs">Le Club des Étudiantes Leaders de l'UNSTIM d'Abomey et la Communauté Saint Thomas d'Aquin d'Abomey s'unissent pour les enfants de l'Orphelinat Saint Enfant Jésus d'Abomey (OSCP).</p>
       <p class="types-line">🎁 Vêtements • Jouets • Vivres • Dons financiers</p>
 
+      <div class="cta-row">
+        <button class="btn btn-red" type="button" data-goto="don">❤️ Faire un don</button>
+        <button class="btn btn-ghost" type="button" data-goto="don">🎁 Comment aider</button>
+      </div>
+      <div class="lights" aria-hidden="true"><span>✨</span><span>🎄</span><span>⭐</span><span>🎁</span><span>❤️</span></div>
+
       <!-- Valeurs initiales pour le 9 décembre 2026 (environ 16 jours restants) ; le JS recalcule immédiatement au chargement, puis chaque seconde. -->
       <div class="countdown" id="countdown" role="timer" aria-live="polite">
         <div class="cd"><b id="cd-d">16</b><span>jours</span></div>
@@ -354,12 +365,6 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <div class="cd"><b id="cd-s">00</b><span>secondes</span></div>
       </div>
       <p class="cd-label" id="cdLabel">🎅 Noël arrive dans…</p>
-
-      <div class="cta-row">
-        <button class="btn btn-red" type="button" data-goto="don">❤️ Faire un don</button>
-        <button class="btn btn-ghost" type="button" data-goto="don">🎁 Comment aider</button>
-      </div>
-      <div class="lights" aria-hidden="true"><span>✨</span><span>🎄</span><span>⭐</span><span>🎁</span><span>❤️</span></div>
     </div>
   </div>
 
@@ -643,11 +648,34 @@ function showTab(id){
     if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   try { history.replaceState(null, '', '#' + id); } catch(e){}
+  if (typeof closeMenu === 'function') closeMenu();
   window.scrollTo({top: 0, behavior: 'auto'});
 }
 document.querySelectorAll('.tab-btn').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
 });
+
+// --- Menu hamburger : ouvre / ferme le menu des 4 pages ---
+var menuBtn = document.getElementById('menuBtn');
+var mainNav = document.getElementById('mainNav');
+function closeMenu(){
+  if (!mainNav) return;
+  mainNav.classList.remove('open');
+  if (menuBtn) { menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.textContent = '☰'; menuBtn.setAttribute('aria-label', 'Ouvrir le menu'); }
+}
+if (menuBtn && mainNav) {
+  menuBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    var open = mainNav.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.textContent = open ? '✕' : '☰';
+    menuBtn.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+  });
+  document.addEventListener('click', function(e){
+    if (mainNav.classList.contains('open') && !e.target.closest('header.top')) closeMenu();
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeMenu(); });
+}
 document.querySelectorAll('[data-goto]').forEach(function(b){
   b.addEventListener('click', function(){ showTab(b.getAttribute('data-goto')); });
 });
