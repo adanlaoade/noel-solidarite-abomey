@@ -474,17 +474,10 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   <div class="wrap center">
     <span class="eyebrow2 reveal">❤️ Faire un don</span>
     <h2 class="reveal">Offrez <span class="u">un sourire</span> pour Noël</h2>
-    <p class="lead reveal">Choisissez un montant, laissez vos coordonnées, et suivez les instructions de paiement.</p>
+    <p class="lead reveal">Indiquez le montant de votre choix, laissez vos coordonnées, et suivez les instructions de paiement.</p>
     <div class="garland mini" data-bulbs="16" aria-hidden="true"></div>
     <div class="donate-box reveal" style="text-align:left">
       <div id="returnMsg" class="warn-note" style="display:none"></div>
-      <label>Choisissez un montant (FCFA)</label>
-      <div class="amounts" id="amounts">
-        <button type="button" data-amount="1000">1 000</button>
-        <button type="button" data-amount="2000">2 000</button>
-        <button type="button" data-amount="5000" class="active">5 000</button>
-        <button type="button" data-amount="10000">10 000</button>
-      </div>
       <label for="customAmount">Montant (FCFA)</label>
       <input id="customAmount" type="number" min="100" step="100" placeholder="Ex. : 7500">
       <label for="donorName">Votre nom (facultatif)</label>
@@ -508,7 +501,7 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
         <h3>💳 Payer en ligne (Sebpay)</h3>
         <p>⚠️ Service Sebpay indisponible pour le moment — on gère ça après. En attendant, payez manuellement par Mobile Money ci-dessous.</p>
-        <p>Votre don : <span class="num" id="sumAmountOnline">5 000 FCFA</span></p>
+        <p>Votre don : <span class="num" id="sumAmountOnline">—</span></p>
         <div class="cta-row" style="justify-content:center">
           <button class="btn btn-red" type="button" id="payOnlineBtn" disabled>💳 Payer en ligne avec Sebpay</button>
         </div>
@@ -516,12 +509,13 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       </div>
       <div class="summary" id="manualBox">
         <h3>Finalisez votre don par Mobile Money</h3>
-        <p>Votre don : <span class="num" id="sumAmount">5 000 FCFA</span></p>
+        <p>Votre don : <span class="num" id="sumAmount">—</span></p>
         <p>Envoyez le montant au numéro de votre choix, au nom de <b>AGBOMAWADAN Diane</b> <button type="button" class="copy-btn" data-copy="AGBOMAWADAN Diane">Copier</button> :</p>
         <p>📱 Celtiis : <span class="num">01 41 63 01 36</span> <button type="button" class="copy-btn" data-copy="0141630136">Copier</button></p>
         <p>📱 MTN MoMo : <span class="num">01 52 11 13 36</span> <button type="button" class="copy-btn" data-copy="0152111336">Copier</button></p>
         <p>Motif du transfert : <b>Noël Solidarité</b> <button type="button" class="copy-btn" data-copy="Noël Solidarité">Copier</button></p>
-        <p style="margin-top:12px"><a href="https://wa.me/229192896805?text=Bonjour%2C%20je%20viens%20de%20faire%20un%20don%20No%C3%ABl%20Solidarit%C3%A9%20de%205%20000%20FCFA.%20Voici%20ma%20capture%20d%27%C3%A9cran." target="_blank" rel="noopener"><button class="btn btn-red" type="button" id="confirmBtn">Confirmer sur WhatsApp 📲</button></a></p>
+        <p style="margin-top:12px"><a href="https://wa.me/229192896805?text=Bonjour%2C%20je%20viens%20de%20faire%20un%20don%20No%C3%ABl%20Solidarit%C3%A9.%20Voici%20ma%20capture%20d%27%C3%A9cran." target="_blank" rel="noopener"><button class="btn btn-red" type="button" id="confirmBtn">Confirmer sur WhatsApp 📲</button></a></p>
+        <p id="manualMsg" class="privacy" style="display:none"></p>
         <p class="whatsapp-note">Après l'envoi, envoyez une capture d'écran du transfert sur WhatsApp pour confirmation.</p>
         <p style="margin-top:18px;text-align:center">Une question ? Écrivez aux organisatrices sur WhatsApp :</p>
         <p style="text-align:center"><a class="btn btn-whatsapp" href="https://wa.me/229192896805?text=Bonjour%2C%20je%20souhaite%20faire%20un%20don%20pour%20No%C3%ABl%20Solidarit%C3%A9" target="_blank" rel="noopener">💬 Discuter sur WhatsApp</a></p>
@@ -539,13 +533,6 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       <label for="confirmName">Votre nom (facultatif)</label>
       <input id="confirmName" type="text" placeholder="Laissez vide pour rester anonyme">
       <p class="privacy">Laissez vide si vous souhaitez rester anonyme.</p>
-      <label>Montant du don (FCFA)</label>
-      <div class="amounts" id="confirmAmounts">
-        <button type="button" data-amount="1000">1 000</button>
-        <button type="button" data-amount="2000">2 000</button>
-        <button type="button" data-amount="5000" class="active">5 000</button>
-        <button type="button" data-amount="10000">10 000</button>
-      </div>
       <label for="confirmCustom">Montant (FCFA)</label>
       <input id="confirmCustom" type="number" min="100" step="100" placeholder="Ex. : 7500">
       <label for="confirmOperator">Opérateur utilisé</label>
@@ -853,37 +840,42 @@ document.querySelectorAll('.grid4 .card, .organizers .org-card').forEach(functio
 });
 
 // --- Dons ---
-var amount = 5000;
+// Montant libre uniquement : aucun montant proposé ni pré-rempli.
+// amount vaut 0 tant que le donateur n'a rien tapé.
+var amount = 0;
 var fmt = function(n){ return n.toLocaleString('fr-FR') + ' FCFA'; };
 function updateDon(){
-  document.getElementById('sumAmount').textContent = fmt(amount);
+  var label = amount > 0 ? fmt(amount) : '—';
+  document.getElementById('sumAmount').textContent = label;
   var so = document.getElementById('sumAmountOnline');
-  if (so) so.textContent = fmt(amount);
+  if (so) so.textContent = label;
   var name = document.getElementById('donorName').value.trim();
   var op = document.getElementById('operator').value;
-  var msg = 'Bonjour, je viens de faire un don Noël Solidarité de ' + fmt(amount) + ' par ' + op + (name ? ' (' + name + ')' : '') + '. Voici ma capture d\u2019écran.';
+  var msg = 'Bonjour, je viens de faire un don Noël Solidarité de ' + label + ' par ' + op + (name ? ' (' + name + ')' : '') + '. Voici ma capture d\u2019écran.';
   document.getElementById('confirmBtn').parentElement.href = 'https://wa.me/229192896805?text=' + encodeURIComponent(msg);
+  var mm = document.getElementById('manualMsg');
+  if (mm && amount >= 100) mm.style.display = 'none';
 }
-document.querySelectorAll('#amounts button').forEach(function(b){
-  b.addEventListener('click', function(){
-    document.querySelectorAll('#amounts button').forEach(function(x){ x.classList.remove('active'); });
-    b.classList.add('active');
-    document.getElementById('customAmount').value = '';
-    amount = parseInt(b.getAttribute('data-amount'), 10);
-    updateDon();
-  });
-});
 document.getElementById('customAmount').addEventListener('input', function(e){
   var v = parseInt(e.target.value, 10);
-  if (v > 0) {
-    amount = v;
-    document.querySelectorAll('#amounts button').forEach(function(x){ x.classList.remove('active'); });
-    updateDon();
-  }
+  amount = (v > 0) ? v : 0;
+  updateDon();
 });
 ['donorName','donorPhone','operator'].forEach(function(id){
   document.getElementById(id).addEventListener('input', updateDon);
   document.getElementById(id).addEventListener('change', updateDon);
+});
+// Les résumés affichent un tiret au départ (aucun montant par défaut).
+updateDon();
+// Le don manuel par WhatsApp exige un montant d'au moins 100 FCFA.
+document.getElementById('confirmBtn').parentElement.addEventListener('click', function(e){
+  if (!amount || amount < 100) {
+    e.preventDefault();
+    var m = document.getElementById('manualMsg');
+    m.textContent = '⚠️ Indiquez d’abord un montant d’au moins 100 FCFA.';
+    m.style.display = 'block';
+    document.getElementById('customAmount').focus();
+  }
 });
 
 // --- Paiement en ligne Sebpay (indisponible pour le moment) ---
@@ -1144,7 +1136,7 @@ document.getElementById('closePosterGen').addEventListener('click', function(){
 });
 
 // --- Confirmer mon don : preuve + reçu de remerciement (100 % dans le navigateur) ---
-var confirmAmount = 5000;
+var confirmAmount = 0;
 var proofChosen = false;
 function fmtConfirm(n){ return n.toLocaleString('fr-FR') + ' FCFA'; }
 function confirmDateStr(){
@@ -1204,7 +1196,7 @@ function drawReceipt(){
 
 // --- v5 : le reçu ne s'affiche que quand nom + montant + opérateur + capture sont remplis ---
 function receiptComplete(){
-  return confirmAmount > 0 &&
+  return confirmAmount >= 100 &&
     document.getElementById('confirmOperator').value !== '' && proofChosen;
 }
 function updateReceipt(){
@@ -1219,22 +1211,10 @@ function updateReceipt(){
     if (hint) hint.style.display = 'block';
   }
 }
-document.querySelectorAll('#confirmAmounts button').forEach(function(b){
-  b.addEventListener('click', function(){
-    document.querySelectorAll('#confirmAmounts button').forEach(function(x){ x.classList.remove('active'); });
-    b.classList.add('active');
-    document.getElementById('confirmCustom').value = '';
-    confirmAmount = parseInt(b.getAttribute('data-amount'), 10);
-    updateReceipt();
-  });
-});
 document.getElementById('confirmCustom').addEventListener('input', function(e){
   var v = parseInt(e.target.value, 10);
-  if (v > 0) {
-    confirmAmount = v;
-    document.querySelectorAll('#confirmAmounts button').forEach(function(x){ x.classList.remove('active'); });
-    updateReceipt();
-  }
+  confirmAmount = (v > 0) ? v : 0;
+  updateReceipt();
 });
 document.getElementById('confirmName').addEventListener('input', updateReceipt);
 document.getElementById('confirmOperator').addEventListener('change', updateReceipt);
@@ -1261,6 +1241,12 @@ document.getElementById('proofInput').addEventListener('change', function(e){
 });
 document.getElementById('sendProofBtn').addEventListener('click', function(){
   var msg = document.getElementById('proofMsg');
+  if (!confirmAmount || confirmAmount < 100) {
+    msg.textContent = '⚠️ Indiquez d’abord un montant d’au moins 100 FCFA.';
+    msg.style.display = 'block';
+    document.getElementById('confirmCustom').focus();
+    return;
+  }
   if (!proofChosen) {
     msg.textContent = '⚠️ Choisissez d’abord votre capture d’écran du paiement, puis envoyez.';
     msg.style.display = 'block';
