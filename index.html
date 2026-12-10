@@ -97,6 +97,9 @@ header.top .bar{
 .icon-btn{cursor:pointer;border:1px solid var(--glass-border);background:var(--glass);color:var(--text);border-radius:999px;padding:9px 15px;font-weight:800;font-size:.88rem;font-family:"Manrope",sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
 .icon-btn:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 .burger-btn{font-size:1.35rem;line-height:1;padding:9px 16px;background:linear-gradient(135deg,#f02446,#8f0b20);color:#fff;border-color:transparent;box-shadow:0 10px 24px rgba(200,16,46,.4)}
+/* Bouton Don toujours visible dans le haut de page (à côté du hamburger) */
+.header-don{padding:10px 18px;font-size:.92rem;flex:0 0 auto;white-space:nowrap}
+.header-don .don-short{display:none}
 /* ---- Hero ---- */
 .hero{position:relative;z-index:2;padding:88px 0 48px}
 .hero-center{max-width:860px;margin:0 auto;text-align:center}
@@ -138,7 +141,7 @@ html[data-theme="night"] .cd b{background:linear-gradient(180deg,#ffd76a,#f5b301
 .poster:hover{transform:rotate(0deg) translateY(-6px) scale(1.01)}
 .poster::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(245,179,1,.35),transparent 55%);pointer-events:none}
 .poster img{width:100%}
-.poster-halo{position:absolute;inset:-26px;background:radial-gradient(ellipse at center,rgba(245,179,1,.35),transparent 65%);z-index:-1;filter:blur(10px)}
+.poster-halo{position:absolute;top:-26px;bottom:-26px;left:-10px;right:-10px;background:radial-gradient(ellipse at center,rgba(245,179,1,.35),transparent 65%);z-index:-1;filter:blur(10px)}
 .chip-float{position:absolute;z-index:3;background:var(--glass-strong);border:1px solid var(--glass-border);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;padding:10px 14px;font-weight:800;font-size:.88rem;box-shadow:var(--shadow-sm);animation:bob 4s ease-in-out infinite}
 .chip-float small{display:block;font-weight:600;color:var(--muted);font-size:.74rem}
 .chip1{top:16px;left:-14px}
@@ -302,8 +305,27 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   .cd{min-width:70px;padding:13px 6px}.cd b{font-size:1.7rem}
   .donate-box,.poster-gen{padding:26px 20px}
   section{padding:44px 0}
-  .brand{font-size:1.05rem}
-  .icon-btn{padding:8px 11px;font-size:.82rem}
+  h1{font-size:2.15rem}
+  .brand{font-size:1rem}
+  .icon-btn{padding:8px 10px;font-size:.82rem}
+  /* Haut de page compact : tout doit tenir sur une ligne à 390px */
+  header.top{padding:0 10px}
+  header.top .bar{gap:8px;padding:8px 10px 8px 14px;flex-wrap:wrap}
+  .controls{gap:6px}
+  .burger-btn{padding:9px 13px}
+  .theme-label{display:none}
+  .header-don{padding:9px 12px;font-size:.86rem}
+  .header-don .don-full{display:none}
+  .header-don .don-short{display:inline}
+  .unstim-strip{flex-wrap:wrap;padding:8px 16px;text-align:center}
+}
+@media(max-width:400px){
+  /* Très petits écrans : on allège encore le haut de page */
+  .brand{font-size:.95rem}
+  .brand-emoji{display:none}
+  .icon-btn{padding:7px 9px}
+  .burger-btn{padding:8px 11px}
+  .header-don{padding:8px 10px;font-size:.84rem}
 }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
@@ -318,10 +340,11 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
 
 <header class="top">
   <div class="bar">
-    <div class="brand">🎄 <span class="grad">Noël</span> Solidarité</div>
+    <div class="brand"><span class="brand-emoji">🎄 </span><span class="grad">Noël</span> Solidarité</div>
     <div class="controls">
       <button class="icon-btn music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Musique de Noël : cliquer pour écouter, recliquer pour couper le son" title="Musique de Noël">♪</button>
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer de thème">🌙 Nuit</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Changer de thème">🌙 <span class="theme-label">Nuit</span></button>
+      <button class="btn btn-red header-don" type="button" data-goto="don" aria-label="Faire un don">❤️ <span class="don-full">Faire un don</span><span class="don-short">Don</span></button>
       <button class="icon-btn burger-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Ouvrir le menu">☰</button>
     </div>
   </div>
@@ -622,7 +645,7 @@ addEventListener('scroll', function(){
 var themeBtn = document.getElementById('themeBtn');
 function setTheme(t){
   document.documentElement.setAttribute('data-theme', t);
-  themeBtn.textContent = (t === 'night') ? '☀️ Jour' : '🌙 Nuit';
+  themeBtn.innerHTML = (t === 'night') ? '☀️ <span class="theme-label">Jour</span>' : '🌙 <span class="theme-label">Nuit</span>';
   try { localStorage.setItem('noel-theme', t); } catch(e){}
 }
 var savedTheme = null;
