@@ -490,17 +490,16 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   .rep-name{font-size:.88rem;line-height:1.25;overflow-wrap:break-word}
 
   /* ---- Organisateurs : mis en valeur, hauteur contenue ---- */
-  .organizers{gap:12px}
+  .organizers{grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
   .org-card{
-    display:grid;grid-template-columns:86px minmax(0,1fr);
-    column-gap:14px;row-gap:6px;align-items:start;
-    text-align:left;padding:18px 16px;border-radius:22px;
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;padding:16px 12px;border-radius:22px;
   }
-  .org-badge{grid-column:1/-1;justify-self:start;margin:0;padding:5px 12px;font-size:.72rem}
-  .org-card img{grid-row:2/span 2;width:86px;height:86px;margin:0;border-radius:16px;padding:7px;align-self:center}
+  .org-badge{margin:0 0 10px;padding:5px 10px;font-size:.62rem}
+  .org-card img{width:76px;height:76px;margin:0 0 10px;border-radius:16px;padding:6px}
   .org-card img.photo{padding:0}
-  .org-card h3{font-size:1.18rem;line-height:1.2;margin:0}
-  .org-card p{font-size:.92rem;line-height:1.5;align-self:start}
+  .org-card h3{font-size:1rem;line-height:1.25;margin:0 0 8px}
+  .org-card p{font-size:.85rem;line-height:1.5;margin:0}
   .benefit{margin-top:16px;padding:20px 18px;border-radius:22px}
   .benefit b{font-size:1.05rem}
   .benefit p{line-height:1.5}
