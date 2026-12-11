@@ -20,6 +20,66 @@ const MANUAL = {
   motif: 'Noël Solidarité',
 };
 
+// Indicatifs autorisés pour la sous-région Afrique de l'Ouest
+const WEST_AFRICA_CODES = [
+  '+229', // Bénin
+  '+228', // Togo
+  '+227', // Niger
+  '+226', // Burkina Faso
+  '+225', // Côte d'Ivoire
+  '+224', // Guinée
+  '+223', // Mali
+  '+222', // Mauritanie
+  '+221', // Sénégal
+  '+234', // Nigeria
+  '+233', // Ghana
+  '+237', // Cameroun
+];
+
+function normalizePhone(raw) {
+  // Caractères autorisés uniquement : chiffres, espaces, +, -, parenthèses
+  if (!/^[0-9 +\-().]+$/.test(raw)) {
+    return { error: 'invalid_phone', message: 'Numéro de téléphone invalide : seuls les chiffres, espaces, +, -, et parenthèses sont acceptés.' };
+  }
+  // Ajouter +229 si aucun indicatif pays présent
+  let normalized = raw.trim();
+  const hasCountryCode = WEST_AFRICA_CODES.some(code => normalized.startsWith(code));
+  if (!hasCountryCode && !normalized.startsWith('+')) {
+    normalized = '+229' + normalized;
+  }
+  // Vérifier que l'indicatif est dans la liste autorisée
+  const knownCode = WEST_AFRICA_CODES.find(code => normalized.startsWith(code));
+  if (!knownCode) {
+    return { error: 'invalid_phone', message: 'Indicatif pays non pris en charge. Utilisez un numéro de la sous-région Afrique de l\'Ouest (+221 à +237).' };
+  }
+  // Compter les chiffres (hors indicatif)
+  const digits = normalized.replace(/\D/g, '');
+  if (digits.length < 8 || digits.length > 15) {
+    return { error: 'invalid_phone', message: 'Numéro de téléphone invalide : il doit contenir entre 8 et 15 chiffres.' };
+  }
+  return { value: normalized };
+}
+
+// --- Rate limiting en mémoire (5 requêtes max par IP par heure) ---
+const rateLimitMap = new Map(); // ip => [timestamp, ...]
+const RATE_LIMIT_MAX = 5;
+const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000; // 1 heure
+
+function isRateLimited(ip) {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  let timestamps = rateLimitMap.get(ip) || [];
+  // Ne garder que les timestamps dans la fenêtre courante
+  timestamps = timestamps.filter(ts => ts > windowStart);
+  if (timestamps.length >= RATE_LIMIT_MAX) {
+    rateLimitMap.set(ip, timestamps);
+    return true;
+  }
+  timestamps.push(now);
+  rateLimitMap.set(ip, timestamps);
+  return false;
+}
+
 function makeReference() {
   const d = new Date();
   const ymd = d.toISOString().slice(0, 10).replace(/-/g, '');
@@ -27,6 +87,15 @@ function makeReference() {
 }
 
 module.exports = async (req, res) => {
+  // --- Rate limiting : vérification avant toute autre logique ---
+  const forwarded = req.headers['x-forwarded-for'];
+  const clientIp = (forwarded ? forwarded.split(',')[0].trim() : null)
+    || (req.socket && req.socket.remoteAddress)
+    || 'unknown';
+  if (isRateLimited(clientIp)) {
+    return res.status(429).json({ ok: false, error: 'rate_limit', message: 'Trop de tentatives, réessayez dans une heure.' });
+  }
+
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false, error: 'method_not_allowed' });
@@ -40,7 +109,7 @@ module.exports = async (req, res) => {
   const donorEmail = String(body.donorEmail || body.email || '').trim().slice(0, 120) || undefined;
   const amount = parseInt(body.amount, 10);
   const operator = String(body.operator || '').trim();
-  const phone = String(body.phone || '').trim().slice(0, 32);
+  const rawPhone = String(body.phone || '').trim();
   const method = String(body.method || 'checkout').trim().toLowerCase();
   if (['checkout', 'collection', 'manual'].indexOf(method) === -1) {
     return res.status(400).json({ ok: false, error: 'invalid_method', message: 'Méthode invalide (checkout, collection, manual).' });
@@ -54,6 +123,16 @@ module.exports = async (req, res) => {
   }
   if (OPERATORS.indexOf(operator) === -1) {
     return res.status(400).json({ ok: false, error: 'invalid_operator', message: 'Opérateur invalide (MTN MoMo, Moov Money, Celtiis, Celtiis Cash).' });
+  }
+
+  // --- Validation du numéro de téléphone ---
+  let phone;
+  if (rawPhone) {
+    const phoneResult = normalizePhone(rawPhone);
+    if (phoneResult.error) {
+      return res.status(400).json({ ok: false, error: phoneResult.error, message: phoneResult.message });
+    }
+    phone = phoneResult.value;
   }
 
   const reference = makeReference();
