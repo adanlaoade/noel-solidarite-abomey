@@ -113,22 +113,37 @@ function notConfiguredPayload() {
 async function sebpayRequest(path, { method = 'GET', body = null } = {}) {
   const c = sebpayConfig();
   if (!isSebpayConfigured()) return notConfiguredPayload();
-  const url = c.baseUrl.replace(/\/$/, '') + path;
-  let res;
-  try {
-    res = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-        'X-Public-Key': c.publicKey,
-        'X-Secret-Key': c.secretKey,
-      },
-      body: body === null ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(SEBPAY_REQUEST_TIMEOUT_MS),
-    });
-  } catch (err) {
-    if (err && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+  // L'hôte newapi.sebpay.africa est injoignable (constaté le 2026-12-11),
+  // newapi.sebpay.bj répond : en production, on essaie les deux hôtes.
+  const bases = [c.baseUrl.replace(/\/$/, '')];
+  if (c.environment === 'production') {
+    for (const alt of [PRODUCTION_BASE_URL_ALT, PRODUCTION_BASE_URL]) {
+      if (!bases.includes(alt)) bases.push(alt);
+    }
+  }
+  let res = null;
+  let lastErr = null;
+  for (const base of bases) {
+    try {
+      res = await fetch(base + path, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          'X-Public-Key': c.publicKey,
+          'X-Secret-Key': c.secretKey,
+        },
+        body: body === null ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(SEBPAY_REQUEST_TIMEOUT_MS),
+      });
+      break;
+    } catch (err) {
+      lastErr = err;
+      res = null;
+    }
+  }
+  if (!res) {
+    if (lastErr && (lastErr.name === 'TimeoutError' || lastErr.name === 'AbortError')) {
       return { ok: false, configured: true, error: 'sebpay_timeout', message: 'Sebpay ne répond pas pour le moment (délai dépassé). Réessayez dans quelques instants ou utilisez le paiement manuel par Mobile Money.' };
     }
     return { ok: false, configured: true, error: 'sebpay_network_error', message: 'Impossible de joindre Sebpay. Réessayez dans quelques instants ou utilisez le paiement manuel par Mobile Money.' };
