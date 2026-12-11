@@ -657,9 +657,6 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       </div>
       <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
         <p>Votre don : <span class="num" id="sumAmountOnline">—</span></p>
-        <div class="cta-row" style="justify-content:center">
-          <button class="btn btn-red" type="button" id="payOnlineBtn">💳 Payer en ligne avec Sebpay</button>
-        </div>
         <p class="privacy">MTN, Moov ou Celtiis sur la page sécurisée Sebpay — confirmation automatique.</p>
         <p id="payOnlineMsg" class="privacy" style="display:none"></p>
       </div>
@@ -1063,15 +1060,19 @@ function showPayMethod(m){
   if (opRow) opRow.style.display = m === 'manual' ? '' : 'none';
 }
 document.querySelectorAll('#payMethodRow button').forEach(function(b){
-  b.addEventListener('click', function(){ showPayMethod(b.getAttribute('data-method')); });
+  b.addEventListener('click', function(){
+    var m = b.getAttribute('data-method');
+    showPayMethod(m);
+    if (m === 'online') payOnline();
+  });
 });
 function payOnlineError(msg){
   var el = document.getElementById('payOnlineMsg');
   el.textContent = msg;
   el.style.display = 'block';
 }
-document.getElementById('payOnlineBtn').addEventListener('click', function(){
-  var btn = document.getElementById('payOnlineBtn');
+function payOnline(){
+  var btn = document.querySelector('#payMethodRow button[data-method="online"]');
   var name = document.getElementById('donorName').value.trim() || 'Anonyme';
   if (!amount || amount < 100) { payOnlineError('⚠️ Choisissez un montant d’au moins 100 FCFA.'); return; }
   document.getElementById('payOnlineMsg').style.display = 'none';
@@ -1107,19 +1108,19 @@ document.getElementById('payOnlineBtn').addEventListener('click', function(){
     // Sebpay, configuration…) au lieu d'un vague "problème de serveur".
     var err = (d && d.payment && d.payment.message) || (d && d.message) || ('Le serveur a répondu ' + res.status + '.');
     btn.disabled = false;
-    btn.textContent = '💳 Payer en ligne avec Sebpay';
+    btn.textContent = '💳 Payer en ligne (Sebpay)';
     payOnlineError('⚠️ ' + err + ' Vous pouvez aussi payer manuellement par Mobile Money : choisissez « 📱 Payer manuellement » ci-dessus.');
   }).catch(function(e){
     clearTimeout(timeoutId);
     btn.disabled = false;
-    btn.textContent = '💳 Payer en ligne avec Sebpay';
+    btn.textContent = '💳 Payer en ligne (Sebpay)';
     if (e && e.name === 'AbortError') {
       payOnlineError('⚠️ Le serveur ne répond pas (délai dépassé). Réessayez ou utilisez le paiement manuel par Mobile Money : choisissez « 📱 Payer manuellement » ci-dessus.');
     } else {
       payOnlineError('⚠️ Impossible de joindre le serveur de paiement. Vérifiez votre connexion, ou payez manuellement par Mobile Money : choisissez « 📱 Payer manuellement » ci-dessus.');
     }
   });
-});
+}
 showPayMethod('online');
 
 // --- Boutons « Copier » du paiement manuel ---
