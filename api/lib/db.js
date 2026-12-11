@@ -27,8 +27,17 @@ function getPool() {
   if (!pool) {
     // Chargement paresseux : pas d'erreur au démarrage si pg n'est pas installé.
     const { Pool } = require('pg');
+    // Le sslmode=require de l'URL Supabase est traité par pg comme
+    // verify-full et casse la connexion (SELF_SIGNED_CERT_IN_CHAIN) :
+    // on le retire, le réglage ssl ci-dessous suffit.
+    let connStr = getDatabaseUrl();
+    try {
+      const u = new URL(connStr);
+      u.searchParams.delete('sslmode');
+      connStr = u.toString();
+    } catch (e) { /* URL non parsable : on garde l'originale */ }
     pool = new Pool({
-      connectionString: getDatabaseUrl(),
+      connectionString: connStr,
       ssl: { rejectUnauthorized: false },
       max: 5,
       // Sans timeout, une connexion base bloquée (réseau, base suspendue,
