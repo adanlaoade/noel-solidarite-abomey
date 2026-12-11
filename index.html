@@ -359,6 +359,164 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
   .reveal{opacity:1;transform:none;filter:none}
 }
+
+/* ============================================================
+   VERSION TÉLÉPHONE (≤640px) — pensée pour le téléphone
+   On ne retire rien : guirlande, neige, marquee, affiche,
+   halos et verre restent. On réduit les tailles et on
+   reconfigure les proportions pour que chaque onglet tienne
+   naturellement sur l'écran, sans défilement interminable.
+   Le desktop (>640px) n'est pas touché.
+   ============================================================ */
+@media(max-width:640px){
+  body{line-height:1.55}
+  .wrap{padding:0 14px}
+  /* Les sections avaient un padding desktop de 72px qui écrasait
+     les règles mobiles (spécificité) : c'est lui qui forçait
+     une grande partie du défilement. */
+  section,.tabpanel section{padding:26px 0 30px}
+  .tabpanel .hero,.hero{padding:14px 0 18px}
+  h2{font-size:1.55rem;margin:10px 0 6px;line-height:1.12}
+  .lead{font-size:.94rem;line-height:1.5;margin:0 auto 18px}
+  .eyebrow2{font-size:.7rem;padding:5px 12px;letter-spacing:.14em}
+  .btn{min-height:48px;padding:12px 18px;font-size:.95rem}
+  .reveal{transform:translateY(14px);filter:blur(2px);transition-duration:.6s}
+
+  /* Décor conservé, proportions réduites */
+  .orb{filter:blur(60px);opacity:.55}
+  .orb1{width:260px;height:260px;top:-80px;left:-70px}
+  .orb2{width:240px;height:240px;right:-80px}
+  .orb3{width:220px;height:220px;left:20%}
+  .glass,.card,.org-card,.donate-box,.poster-gen,.poster-invite,.summary,.cd{
+    backdrop-filter:blur(10px) saturate(1.35);
+    -webkit-backdrop-filter:blur(10px) saturate(1.35);
+  }
+  .garland{margin-top:8px}
+  .garland svg{height:30px}
+  .garland .bulb{width:10px;height:10px;box-shadow:0 0 8px 2px currentColor}
+  .garland.mini{margin:0 auto 14px}
+  .garland.mini svg{height:26px}
+  .garland.mini .bulb{width:9px;height:9px}
+
+  /* Haut de page : une seule ligne, même à 360px */
+  header.top{top:8px;padding:0 10px}
+  header.top .bar{flex-wrap:nowrap;gap:6px;padding:7px 8px 7px 12px}
+  .brand{font-size:.88rem}
+  .controls{flex-wrap:nowrap;gap:5px}
+  .icon-btn{padding:7px 8px;font-size:.82rem;min-height:38px}
+  .music-btn{font-size:1.15rem;padding:7px 10px}
+  .burger-btn{font-size:1.2rem;padding:8px 10px}
+  .header-don{padding:8px 10px;font-size:.84rem;min-height:38px}
+  .tabnav{padding:10px;border-radius:20px}
+  .tabnav .tab-btn{padding:14px 16px;font-size:1rem;min-height:52px}
+
+  /* ---- Accueil : affiche à côté du titre, tout tient ---- */
+  .hero::before{height:260px}
+  .hero-grid{
+    display:grid;grid-template-columns:104px minmax(0,1fr);
+    column-gap:14px;row-gap:8px;align-items:start;text-align:left;
+  }
+  /* display:contents laisse chaque bloc du texte se placer
+     dans la grille : affiche + titre côte à côte, puis le
+     reste en pleine largeur, comme une vraie page mobile. */
+  .hero-text,.hero-text>div{display:contents}
+  .hero-poster{grid-column:1;grid-row:1/span 3;max-width:104px;margin:0;align-self:start}
+  .poster{border-width:3px;border-radius:18px;transform:rotate(1deg)}
+  .poster-halo{top:-14px;bottom:-14px;left:-6px;right:-6px}
+  .caption{font-size:.72rem;line-height:1.3;margin-top:6px}
+  .scroll-cue{display:block;text-align:center;font-size:1.3rem;margin-top:2px}
+  .eyebrow{grid-column:2;grid-row:1;justify-self:start;font-size:.68rem;padding:5px 10px;letter-spacing:.04em;line-height:1.35}
+  h1{grid-column:2;grid-row:2;margin:0;font-size:1.3rem;line-height:1.08}
+  h1 .grad{display:block;font-size:1.62rem;line-height:1.05}
+  h1 em{display:block;font-size:1.02rem;line-height:1.18;margin-top:5px}
+  .subtitle{grid-column:2;grid-row:3;margin:0;font-size:.94rem;line-height:1.4}
+  .orgs{grid-column:1/-1;grid-row:4;margin:2px 0 0;font-size:.84rem;line-height:1.45;max-width:none}
+  .types-line{grid-column:1/-1;grid-row:5;margin:0;font-size:.92rem}
+  .types-line::before{margin:0 0 8px}
+  .cta-row{grid-column:1/-1;grid-row:6;margin:2px 0 0;gap:10px;flex-wrap:nowrap}
+  .cta-row .btn{flex:1;min-width:0;padding:12px 8px;font-size:.93rem}
+  .lights{grid-column:1/-1;grid-row:7;display:flex;justify-content:center;gap:14px;margin:0;font-size:1.05rem;line-height:1.2}
+  .countdown{grid-column:1/-1;grid-row:8;margin:2px 0 0;gap:8px;flex-wrap:nowrap;max-width:none}
+  .cd{flex:1;min-width:0;padding:8px 4px 6px;border-radius:14px}
+  .cd b{font-size:1.3rem}
+  .cd span{font-size:.58rem;letter-spacing:.07em}
+  .cd-label{grid-column:1/-1;grid-row:9;margin:0;text-align:center;font-size:.88rem}
+  .marquee{margin:14px 0 0;padding:8px 0}
+  .marquee-track span{font-size:.95rem;padding:0 14px}
+  #affiche{padding:20px 0 26px}
+  #posterInvite{padding:14px 16px;border-radius:20px;gap:8px 14px}
+  #posterInvite h2{font-size:1rem;flex:1 1 180px}
+  #posterInvite .cta-row{flex:0 0 auto}
+  #posterInvite .btn{flex:0 0 auto;padding:11px 16px}
+  .poster-gen h2{font-size:1.35rem}
+  #posterCanvas{max-width:300px;margin:14px auto}
+  .badge-row{gap:8px}
+  .badge-row button{flex:1;min-width:0;padding:11px 8px;font-size:.92rem;min-height:48px}
+
+  /* ---- Faire un don / Confirmer : formulaires compacts ---- */
+  #don{padding-bottom:12px}
+  #confirmer{padding-top:12px}
+  .donate-box,.poster-gen{padding:18px 16px;border-radius:22px}
+  label{margin-top:12px;font-size:.9rem}
+  input,select{min-height:48px;padding:12px 13px;border-radius:13px;font-size:16px;margin-top:5px}
+  .privacy{font-size:.8rem;line-height:1.45;margin-top:8px}
+  .amounts{gap:8px;margin:10px 0 2px}
+  .amounts button{flex:1;min-width:0;min-height:52px;padding:12px 8px;font-size:.92rem;border-radius:14px}
+  .summary{padding:16px;margin-top:16px;border-radius:16px}
+  .summary h3{font-size:1.12rem;margin-bottom:6px}
+  .summary p{margin:4px 0;line-height:1.5}
+  .summary .num{font-size:1.05rem}
+  .summary .btn{width:100%;text-align:center}
+  .summary .cta-row{flex-wrap:wrap}
+  .copy-btn{padding:7px 12px;margin-left:6px;min-height:34px}
+  .whatsapp-note{margin-top:14px;font-size:.94rem}
+  .warn-note{padding:12px 13px;font-size:.86rem;line-height:1.5;margin-top:12px;border-radius:14px}
+  .proof-preview{max-width:240px;margin-top:10px;border-radius:14px}
+  #receiptCanvas{max-width:320px;margin:14px auto}
+
+  /* ---- Représentants : lignes compactes par école ---- */
+  .unstim-strip{flex-wrap:nowrap;gap:10px;padding:6px 14px 6px 8px;margin:0 auto 16px;border-radius:20px;font-size:.86rem;line-height:1.35;text-align:left}
+  .unstim-strip img{width:40px;height:40px;flex:0 0 40px}
+  .reps{gap:12px}
+  .card{padding:18px 16px;border-radius:20px}
+  .rep-card{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center}
+  .rep-logo{grid-row:1/span 2;width:64px;height:54px;padding:6px;margin:0;border-radius:12px}
+  .rep-card h3{font-size:1.25rem;margin:0;align-self:end}
+  .rep-school{font-size:.8rem;margin:0;align-self:start;line-height:1.35}
+  .rep-card ul{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin-top:10px}
+  .rep-card li{gap:8px;padding:7px 0;min-width:0}
+  .rep-card li:nth-child(-n+2){border-top:0}
+  .rep-avatar{flex:0 0 32px;width:32px;height:32px;font-size:.78rem}
+  .rep-name{font-size:.88rem;line-height:1.25;overflow-wrap:break-word}
+
+  /* ---- Organisateurs : mis en valeur, hauteur contenue ---- */
+  .organizers{gap:12px}
+  .org-card{
+    display:grid;grid-template-columns:86px minmax(0,1fr);
+    column-gap:14px;row-gap:6px;align-items:center;
+    text-align:left;padding:18px 16px;border-radius:22px;
+  }
+  .org-badge{grid-column:1/-1;justify-self:start;margin:0;padding:5px 12px;font-size:.72rem}
+  .org-card img{grid-row:2/span 2;width:86px;height:86px;margin:0;border-radius:16px;padding:7px}
+  .org-card img.photo{padding:0}
+  .org-card h3{font-size:1.18rem;line-height:1.2;margin:0;align-self:end}
+  .org-card p{font-size:.92rem;line-height:1.5;align-self:start}
+  .benefit{margin-top:16px;padding:20px 18px;border-radius:22px}
+  .benefit b{font-size:1.05rem}
+  .benefit p{line-height:1.5}
+
+  footer{padding:28px 16px 36px}
+  footer .thanks{font-size:1.2rem}
+  footer p{line-height:1.55}
+}
+@media(max-width:380px){
+  .hero-grid{grid-template-columns:96px minmax(0,1fr);column-gap:12px}
+  .hero-poster{max-width:96px}
+  h1 .grad{font-size:1.48rem}
+  h1 em{font-size:.96rem}
+  .brand{font-size:.84rem}
+  .rep-name{font-size:.84rem}
+}
 </style>
 </head>
 <body>
