@@ -656,12 +656,11 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <button type="button" data-method="manual">📱 Payer manuellement</button>
       </div>
       <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
-        <h3>💳 Payer en ligne (Sebpay)</h3>
-        <p>Payez par Mobile Money (MTN, Moov, Celtiis) sur la page sécurisée Sebpay. La confirmation est automatique.</p>
         <p>Votre don : <span class="num" id="sumAmountOnline">—</span></p>
         <div class="cta-row" style="justify-content:center">
           <button class="btn btn-red" type="button" id="payOnlineBtn">💳 Payer en ligne avec Sebpay</button>
         </div>
+        <p class="privacy">MTN, Moov ou Celtiis sur la page sécurisée Sebpay — confirmation automatique.</p>
         <p id="payOnlineMsg" class="privacy" style="display:none"></p>
       </div>
       <div class="summary" id="manualBox">
@@ -682,9 +681,9 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
 </section>
 <section id="confirmer">
   <div class="wrap center">
-    <span class="eyebrow2 reveal">✅ J'ai fait mon don</span>
-    <h2 class="reveal">Confirmer <span class="u">mon don</span></h2>
-    <p class="lead reveal">Vous avez envoyé votre don par Mobile Money ? Envoyez votre preuve aux organisateurs et recevez votre reçu de remerciement.</p>
+    <p class="privacy" style="text-align:center"><a href="#" id="confirmerToggle" style="color:inherit;text-decoration:underline">Vous avez payé manuellement ? Confirmez votre don et recevez votre reçu</a></p>
+    <div id="confirmerBody" style="display:none">
+    <p class="lead">Envoyez votre preuve aux organisateurs et recevez votre reçu de remerciement.</p>
     <div class="donate-box reveal" style="text-align:left">
       <label for="confirmName">Votre nom (facultatif)</label>
       <input id="confirmName" type="text" placeholder="Laissez vide pour rester anonyme">
@@ -717,6 +716,7 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       <p class="privacy">Il n'y a pas encore de tableau de bord en ligne : les dons sont suivis par les organisateurs sur WhatsApp, en attendant une prochaine étape avec un serveur.</p>
     </div>
   </div>
+    </div>
 </section>
 </div>
 <div class="tabpanel" id="tab-representants" role="tabpanel" aria-label="Représentants">
@@ -1440,6 +1440,13 @@ document.getElementById('downloadReceipt').addEventListener('click', function(){
 });
 updateReceipt();
 
+</script>
+<script>
+document.getElementById('confirmerToggle').addEventListener('click', function(e){
+  e.preventDefault();
+  var b = document.getElementById('confirmerBody');
+  b.style.display = b.style.display === 'none' ? '' : 'none';
+});
 </script>
 </body>
 </html>
