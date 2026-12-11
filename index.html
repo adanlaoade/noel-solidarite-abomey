@@ -652,16 +652,15 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
       </div>
       <label>Comment souhaitez-vous payer ?</label>
       <div class="amounts" id="payMethodRow">
-        <button type="button" data-method="online" disabled>💳 Payer en ligne (Sebpay)</button>
-        <button type="button" data-method="manual" class="active">📱 Payer manuellement</button>
+        <button type="button" data-method="online" class="active">💳 Payer en ligne (Sebpay)</button>
+        <button type="button" data-method="manual">📱 Payer manuellement</button>
       </div>
-      <p class="privacy">⚠️ Service Sebpay indisponible pour le moment — on gère ça après.</p>
       <div id="onlineBox" class="summary" style="border-left-color:#c8102e">
         <h3>💳 Payer en ligne (Sebpay)</h3>
-        <p>⚠️ Service Sebpay indisponible pour le moment — on gère ça après. En attendant, payez manuellement par Mobile Money ci-dessous.</p>
+        <p>Payez par Mobile Money (MTN, Moov, Celtiis) sur la page sécurisée Sebpay. La confirmation est automatique.</p>
         <p>Votre don : <span class="num" id="sumAmountOnline">—</span></p>
         <div class="cta-row" style="justify-content:center">
-          <button class="btn btn-red" type="button" id="payOnlineBtn" disabled>💳 Payer en ligne avec Sebpay</button>
+          <button class="btn btn-red" type="button" id="payOnlineBtn">💳 Payer en ligne avec Sebpay</button>
         </div>
         <p id="payOnlineMsg" class="privacy" style="display:none"></p>
       </div>
@@ -678,7 +677,6 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
         <p style="margin-top:18px;text-align:center">Une question ? Écrivez aux organisatrices sur WhatsApp :</p>
         <p style="text-align:center"><a class="btn btn-whatsapp" href="https://wa.me/2290192896805?text=Bonjour%2C%20je%20souhaite%20faire%20un%20don%20pour%20No%C3%ABl%20Solidarit%C3%A9" target="_blank" rel="noopener">💬 Discuter sur WhatsApp</a></p>
       </div>
-      <p class="privacy">⚠️ Le service de paiement en ligne Sebpay est indisponible pour le moment — on gère ça après. En attendant, payez manuellement par Mobile Money, comme avant, et chaque don manuel est confirmé sur WhatsApp.</p>
     </div>
   </div>
 </section>
@@ -1047,7 +1045,7 @@ document.getElementById('confirmBtn').parentElement.addEventListener('click', fu
 // Le service Sebpay est désactivé temporairement : le choix en ligne est
 // grisé et le paiement manuel est le mode par défaut. Le code de paiement
 // en ligne reste en place pour la réactivation plus tard.
-var payMethod = 'manual';
+var payMethod = 'online';
 function showPayMethod(m){
   payMethod = m;
   document.querySelectorAll('#payMethodRow button').forEach(function(b){
@@ -1122,7 +1120,7 @@ document.getElementById('payOnlineBtn').addEventListener('click', function(){
     }
   });
 });
-showPayMethod('manual');
+showPayMethod('online');
 
 // --- Boutons « Copier » du paiement manuel ---
 document.querySelectorAll('.copy-btn').forEach(function(b){
