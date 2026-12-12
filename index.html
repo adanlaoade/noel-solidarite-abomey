@@ -44,7 +44,13 @@ body{
   transition:background .6s ease,color .6s ease; overflow-x:hidden;
   -webkit-font-smoothing:antialiased;
 }
-h1,h2,h3,.serif{font-family:"Playfair Display","Playfair Display","Fraunces",Georgia,serif;letter-spacing:-.01em}
+h1,h2,h3,.serif{font-family:"Playfair Display","Fraunces",Georgia,serif;letter-spacing:-.01em}
+/* Police Playfair sur éléments clés */
+.eyebrow,.eyebrow2,.brand,.cd b,.card h3,.org-card h3,.rep-card h3,
+.donate-box h2,.nature-box h2,.poster-gen h2,.summary h3,
+.rep-name,.org-badge,.footer .thanks{
+  font-family:"Playfair Display","Fraunces",Georgia,serif;
+}
 a{color:var(--red-2)}
 html[data-theme="night"] a{color:var(--gold-2)}
 img{max-width:100%;display:block}
@@ -78,9 +84,22 @@ header.top .bar{
   box-shadow:var(--shadow-sm);
 }
 /* Layout fixes : scroll-margin for anchor sections, avoid overflows */
-section,#don,#confirmer,#nature-section{scroll-margin-top:80px}
+section,#don,#confirmer,#nature-section{scroll-margin-top:90px}
 .tabpanel{overflow-x:hidden}
 img{max-width:100%;height:auto}
+/* Espacement entre blocs de sections */
+section + section{margin-top:0}
+.tabpanel section:first-child{padding-top:60px}
+/* Évite le chevauchement avec le header sticky */
+main{padding-top:12px}
+/* Cards : ne jamais déborder de leur conteneur */
+.card,.org-card,.rep-card,.donate-box,.nature-box{overflow:hidden}
+/* Countdown : éviter le débordement horizontal */
+.countdown{overflow:hidden}
+/* Grid : ne pas coller les éléments */
+.grid4{row-gap:24px;column-gap:20px}
+.organizers{row-gap:24px}
+.reps{row-gap:24px}
 /* Prevent countdown card from shrinking too much on tiny screens */
 @media(max-width:320px){
   .cd{min-width:62px}
@@ -176,7 +195,18 @@ html[data-theme="night"] .garland{color:rgba(255,255,255,.55)}
 html[data-theme="night"] .marquee-track span i{color:var(--gold)}
 @keyframes scroll{to{transform:translateX(-50%)}}
 /* ---- Sections ---- */
-section{position:relative;z-index:2;padding:72px 0}
+section{position:relative;z-index:2;padding:80px 0}
+/* Séparation visuelle entre sections */
+section::after{
+  content:"";
+  display:block;
+  clear:both;
+}
+/* Ligne de séparation subtile entre sections */
+.tabpanel section:not(:first-child){
+  border-top:1px solid var(--glass-line);
+  padding-top:72px;
+}
 .eyebrow2{display:inline-block;font-size:.8rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--red-2);background:var(--glass);border:1px solid var(--glass-border);border-radius:999px;padding:7px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 html[data-theme="night"] .eyebrow2{color:var(--gold-2)}
 h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:900;line-height:1.08;margin:16px 0 10px}
@@ -303,6 +333,15 @@ footer .thanks{font-family:"Playfair Display","Playfair Display","Fraunces",Geor
   .hero-poster{margin:0 auto}
   .types-line::before{margin-left:auto;margin-right:auto}
   .tab-btn{padding:9px 14px;font-size:.86rem}
+  /* Éviter chevauchement des cartes */
+  .grid4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+  .organizers{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  .reps{grid-template-columns:1fr}
+  /* Boites de formulaire */
+  .donate-box,.nature-box,.poster-gen,.poster-invite{padding:28px 24px}
+  /* Sections : éviter débordements */
+  section{padding:60px 0}
+  .tabpanel section:not(:first-child){padding-top:56px}
 }
 /* ---- R�v�lations au scroll ---- */
 .reveal{opacity:0;transform:translateY(30px) scale(.985);filter:blur(6px);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),filter .9s}
@@ -369,76 +408,326 @@ footer .thanks{font-family:"Playfair Display","Playfair Display","Fraunces",Geor
 }
 
 /* ============================================================
-   ANIMATIONS 3D
+   ANIMATIONS 3D — scène complète avec perspective, profondeur,
+   parallaxe multi-couches, flip des cartes, entrées en Z
    ============================================================ */
-/* Hero 3D depth effect */
-.hero-3d-stage{perspective:1200px;perspective-origin:50% 40%}
+
+/* --- Scène globale 3D : perspective sur le body entier --- */
+/* NOTE: preserve-3d sur body cause des problèmes avec position:fixed,
+   on l'applique seulement sur les conteneurs de sections, pas body */
+
+/* --- Stage hero avec perspective profonde --- */
+.hero-3d-stage{
+  perspective:1400px;
+  perspective-origin:50% 35%;
+  transform-style:preserve-3d;
+}
+
+/* --- Titre hero : profondeur en scroll via JS --- */
 .hero-title-3d{
   will-change:transform;
   transform-style:preserve-3d;
-  transition:transform .08s linear;
+  transition:transform .06s linear;
+  text-shadow:0 4px 32px rgba(200,16,46,.3), 0 1px 0 rgba(0,0,0,.5);
 }
-/* Cards tilt 3D on hover (JS applied) */
+
+/* --- Layer de profondeur sur l'affiche hero (flottement 3D) --- */
+@keyframes float3d{
+  0%  {transform:rotate(1.6deg) perspective(900px) rotateX(0deg) rotateY(-3deg) translateZ(0px)}
+  33% {transform:rotate(1.6deg) perspective(900px) rotateX(3deg) rotateY(2deg)  translateZ(14px)}
+  66% {transform:rotate(1.6deg) perspective(900px) rotateX(-2deg) rotateY(4deg) translateZ(8px)}
+  100%{transform:rotate(1.6deg) perspective(900px) rotateX(0deg) rotateY(-3deg) translateZ(0px)}
+}
+.poster{
+  animation:float3d 7s ease-in-out infinite;
+  transform-origin:center center;
+}
+.poster:hover{
+  animation:none;
+  transform:rotate(0deg) translateY(-8px) scale(1.02) perspective(900px) rotateX(2deg) translateZ(20px);
+}
+
+/* --- Cards tilt 3D on hover (JS applied) --- */
 .card-3d{
   will-change:transform;
   transform-style:preserve-3d;
-  transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;
 }
-/* Section enter 3D */
+.card-3d::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 50%,rgba(255,255,255,.04));
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .2s;
+}
+.card-3d:hover::after{opacity:1}
+
+/* --- Section reveal : entrée depuis la profondeur --- */
 .reveal-3d{
   opacity:0;
-  transform:perspective(900px) translateZ(-60px) translateY(28px);
-  filter:blur(4px);
-  transition:opacity .85s cubic-bezier(.22,1,.36,1),transform .85s cubic-bezier(.22,1,.36,1),filter .85s;
+  transform:perspective(1000px) translateZ(-80px) translateY(32px) rotateX(6deg);
+  filter:blur(5px);
+  transition:opacity .95s cubic-bezier(.22,1,.36,1),
+             transform .95s cubic-bezier(.22,1,.36,1),
+             filter .9s;
 }
 .reveal-3d.visible{
   opacity:1;
-  transform:perspective(900px) translateZ(0) translateY(0);
+  transform:perspective(1000px) translateZ(0) translateY(0) rotateX(0deg);
   filter:blur(0);
 }
-/* Decorative 3D spin on snowflake/lights */
+
+/* --- Countdown cards : effet de retournement 3D --- */
+.cd{transform-style:preserve-3d;position:relative}
+@keyframes flipDigit{
+  0%  {transform:perspective(400px) rotateX(0deg)}
+  40% {transform:perspective(400px) rotateX(-90deg)}
+  60% {transform:perspective(400px) rotateX(-90deg)}
+  100%{transform:perspective(400px) rotateX(0deg)}
+}
+.cd.pop{animation:flipDigit .4s cubic-bezier(.22,1,.36,1)}
+
+/* --- Orbes 3D : ils bougent en parallaxe avec la souris --- */
+.orbs{transform-style:preserve-3d}
+.orb{transform-style:preserve-3d;transition:transform .15s linear}
+
+/* --- Lights 3D spin --- */
 @keyframes spin3d{
-  0%{transform:perspective(400px) rotateY(0deg) rotateX(0deg)}
-  50%{transform:perspective(400px) rotateY(180deg) rotateX(15deg)}
-  100%{transform:perspective(400px) rotateY(360deg) rotateX(0deg)}
+  0%  {transform:perspective(300px) rotateY(0deg) rotateX(0deg)}
+  50% {transform:perspective(300px) rotateY(180deg) rotateX(18deg)}
+  100%{transform:perspective(300px) rotateY(360deg) rotateX(0deg)}
 }
 .lights span{
   display:inline-block;
-  animation:twinkle 1.8s ease-in-out infinite, spin3d 8s linear infinite;
+  animation:twinkle 1.8s ease-in-out infinite, spin3d 9s linear infinite;
 }
 .lights span:nth-child(2){animation-delay:.45s,.9s}
 .lights span:nth-child(3){animation-delay:.9s,1.8s}
 .lights span:nth-child(4){animation-delay:1.35s,2.7s}
 .lights span:nth-child(5){animation-delay:.6s,1.2s}
-/* Poster 3D float */
-@keyframes float3d{
-  0%,100%{transform:rotate(1.6deg) perspective(800px) translateZ(0) rotateX(0deg)}
-  50%{transform:rotate(1.6deg) perspective(800px) translateZ(10px) rotateX(2deg)}
+
+/* --- Benefit block : shimmer 3D --- */
+.benefit{transform-style:preserve-3d}
+@keyframes tiltBenefit{
+  0%,100%{transform:perspective(900px) rotateX(0deg) rotateY(0deg)}
+  25%    {transform:perspective(900px) rotateX(1.5deg) rotateY(0.8deg)}
+  75%    {transform:perspective(900px) rotateX(-1deg) rotateY(-1deg)}
 }
-.poster{animation:float3d 6s ease-in-out infinite}
-.poster:hover{animation:none;transform:rotate(0deg) translateY(-6px) scale(1.01) perspective(800px) translateZ(14px)}
+.benefit{animation:tiltBenefit 10s ease-in-out infinite}
+
+/* --- Sections : entrée en Z avec décalage (JS ajoute reveal-3d) --- */
+.tabpanel section > .wrap > .reveal-3d{transition-delay:0ms}
+.tabpanel section > .wrap > .reveal-3d:nth-child(2){transition-delay:120ms}
+.tabpanel section > .wrap > .reveal-3d:nth-child(3){transition-delay:220ms}
+
+/* --- Donate box + Nature box : légère profondeur au hover --- */
+.donate-box,.nature-box,.poster-gen,.poster-invite{
+  transition:transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s;
+}
+.donate-box:hover,.nature-box:hover{
+  transform:perspective(1000px) translateZ(8px);
+  box-shadow:var(--shadow), 0 0 60px rgba(245,179,1,.12);
+}
+
+/* --- Org cards : rotation légère en hover --- */
+.org-card{
+  transition:transform .4s cubic-bezier(.22,1,.36,1), box-shadow .4s;
+}
+
+/* --- Rep cards : entrée en Z depuis le bas --- */
+.rep-card{
+  transition:transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+}
+.rep-card:hover{
+  transform:perspective(600px) translateZ(12px) translateY(-4px);
+  box-shadow:var(--shadow);
+}
 
 /* ============================================================
-   DONS EN NATURE - styles
+   DONS EN NATURE - styles améliorés
    ============================================================ */
-.nature-box{max-width:760px;margin:0 auto;background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:30px;padding:36px 34px;backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--shadow);text-align:left}
-.nature-category{margin-top:18px;border:1px solid var(--glass-border);border-radius:18px;padding:16px 18px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .2s,background .2s}
-.nature-category.checked{border-color:rgba(245,179,1,.55);background:linear-gradient(135deg,rgba(245,179,1,.1),rgba(200,16,46,.06))}
-.nature-category label.cat-label{display:flex;align-items:center;gap:12px;cursor:pointer;font-weight:800;font-size:1.03rem}
-.nature-category input[type=checkbox]{width:22px;height:22px;min-height:0;border-radius:6px;padding:0;margin:0;cursor:pointer;accent-color:var(--gold-deep);flex:0 0 22px}
-.nature-category .cat-detail{margin-top:10px;display:none}
+.nature-box{
+  max-width:760px;
+  margin:0 auto;
+  background:var(--glass-strong);
+  border:1px solid var(--glass-border);
+  border-radius:30px;
+  padding:40px 38px;
+  backdrop-filter:blur(24px) saturate(1.5);
+  -webkit-backdrop-filter:blur(24px) saturate(1.5);
+  box-shadow:var(--shadow);
+  text-align:left;
+}
+.nature-intro{
+  color:var(--muted);
+  margin:0 0 24px;
+  font-size:1.02rem;
+  line-height:1.65;
+  padding:16px 20px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-left:5px solid var(--gold);
+  border-radius:16px;
+}
+.nature-category{
+  margin-top:14px;
+  border:1px solid var(--glass-border);
+  border-radius:20px;
+  padding:18px 22px;
+  background:var(--glass);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  transition:border-color .25s,background .25s,transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s;
+}
+.nature-category:hover{
+  transform:perspective(600px) translateZ(4px);
+  box-shadow:var(--shadow-sm);
+}
+.nature-category.checked{
+  border-color:rgba(245,179,1,.65);
+  background:linear-gradient(135deg,rgba(245,179,1,.12),rgba(200,16,46,.07));
+  box-shadow:0 8px 24px rgba(245,179,1,.18);
+}
+.nature-category label.cat-label{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  font-weight:800;
+  font-size:1.05rem;
+  font-family:"Playfair Display","Fraunces",Georgia,serif;
+}
+.nature-category .cat-emoji{
+  font-size:1.5rem;
+  line-height:1;
+  flex:0 0 auto;
+}
+.nature-category input[type=checkbox]{
+  width:22px;
+  height:22px;
+  min-height:0;
+  border-radius:7px;
+  padding:0;
+  margin:0;
+  cursor:pointer;
+  accent-color:var(--gold-deep);
+  flex:0 0 22px;
+}
+.nature-category .cat-desc{
+  font-size:.88rem;
+  color:var(--muted);
+  font-weight:600;
+  font-family:"Manrope",sans-serif;
+  margin-top:2px;
+  display:block;
+}
+.nature-category .cat-detail{
+  margin-top:12px;
+  display:none;
+  animation:fadeIn .3s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 .nature-category.checked .cat-detail{display:block}
-.nature-category .cat-detail input[type=text]{font-size:.95rem;padding:10px 14px;border-radius:12px;min-height:0;margin-top:6px}
-.btn-wa-nature{background:linear-gradient(135deg,#2ee06f,#128c4a);color:#fff;box-shadow:0 12px 28px rgba(18,140,74,.4);border:0;width:100%;margin-top:22px;text-align:center;font-size:1.05rem;padding:16px 24px;border-radius:999px;cursor:pointer;font-family:"Manrope",sans-serif;font-weight:800;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s;position:relative;overflow:hidden}
+.nature-category .cat-detail input[type=text]{
+  font-size:.95rem;
+  padding:11px 16px;
+  border-radius:14px;
+  min-height:0;
+  margin-top:8px;
+}
+.nature-category .cat-detail label{
+  margin-top:0;
+  font-size:.88rem;
+  color:var(--muted);
+  font-weight:700;
+  font-family:"Manrope",sans-serif;
+}
+.nature-wa-preview{
+  margin-top:22px;
+  padding:18px 20px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-left:5px solid #2ee06f;
+  border-radius:16px;
+  display:none;
+  font-size:.93rem;
+  line-height:1.6;
+  white-space:pre-line;
+  color:var(--text);
+  font-family:"Manrope",sans-serif;
+}
+.nature-wa-preview strong{
+  display:block;
+  margin-bottom:8px;
+  font-size:.85rem;
+  color:var(--muted);
+  font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.btn-wa-nature{
+  background:linear-gradient(135deg,#2ee06f,#128c4a);
+  color:#fff;
+  box-shadow:0 12px 28px rgba(18,140,74,.4);
+  border:0;
+  width:100%;
+  margin-top:22px;
+  text-align:center;
+  font-size:1.08rem;
+  padding:18px 24px;
+  border-radius:999px;
+  cursor:pointer;
+  font-family:"Playfair Display","Fraunces",Georgia,serif;
+  font-weight:900;
+  letter-spacing:.02em;
+  transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s;
+  position:relative;
+  overflow:hidden;
+}
 .btn-wa-nature:hover{transform:translateY(-3px) scale(1.02)}
-.btn-wa-nature::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn-wa-nature::after{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-80%;
+  width:50%;
+  height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);
+  transform:skewX(-20deg);
+  transition:left .6s;
+}
 .btn-wa-nature:hover::after{left:130%}
-.nature-err{background:rgba(200,16,46,.14);border:1px solid rgba(200,16,46,.4);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:14px;display:none}
+.nature-err{
+  background:rgba(200,16,46,.14);
+  border:1px solid rgba(200,16,46,.4);
+  border-radius:14px;
+  padding:14px 18px;
+  font-size:.93rem;
+  margin-top:16px;
+  display:none;
+  color:var(--text);
+}
+.nature-contact{
+  margin-top:28px;
+  padding:16px 20px;
+  background:var(--glass);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  font-size:.93rem;
+  color:var(--muted);
+  text-align:center;
+}
 @media(max-width:640px){
-  .nature-box{padding:18px 16px;border-radius:22px}
-  .nature-category{padding:12px 14px;border-radius:14px}
+  .nature-box{padding:20px 16px;border-radius:22px}
+  .nature-category{padding:14px 16px;border-radius:16px}
   .nature-category label.cat-label{font-size:.97rem;gap:10px}
-  .btn-wa-nature{font-size:.97rem;padding:14px 18px}
+  .btn-wa-nature{font-size:.97rem;padding:15px 18px}
+  .nature-intro{padding:12px 14px;font-size:.93rem}
+  .nature-wa-preview{padding:14px 16px;font-size:.88rem}
+  .nature-contact{padding:12px 16px;font-size:.88rem;border-radius:14px}
 }
 
 /* ============================================================
@@ -633,7 +922,7 @@ footer .thanks{font-family:"Playfair Display","Playfair Display","Fraunces",Geor
 <main>
 <div class="tabpanel active" id="tab-accueil" role="tabpanel" aria-label="Accueil">
 <section class="hero">
-  <div class="wrap hero-wide"><div class="hero-grid"><div class="hero-text">
+  <div class="wrap hero-wide hero-3d-stage"><div class="hero-grid"><div class="hero-text">
     <div>
       <span class="eyebrow">? Abomey � F�tes de fin d'ann�e 2026</span>
       <h1 class="hero-title-3d"><span class="grad">No�l Solidarit�</span><br><em>Et si nous faisions de No�l un moment de partage&nbsp;?</em></h1>
@@ -846,61 +1135,109 @@ footer .thanks{font-family:"Playfair Display","Playfair Display","Fraunces",Geor
     <div class="garland mini" data-bulbs="12" aria-hidden="true"></div>
     <div class="nature-box reveal reveal-3d" id="natureDonBox">
 
+      <p class="nature-intro">
+        🎄 Cochez les catégories ci-dessous et décrivez vos dons. Un message pré-rempli s'ouvrira dans WhatsApp — vous n'aurez plus qu'à l'envoyer !
+      </p>
+
       <div class="nature-category" id="cat-vetements">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Vêtements"> <span>👕 Vêtements</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Vêtements">
+          <span class="cat-emoji">👕</span>
+          <span>Vêtements<small class="cat-desc">Habits pour enfants (taille, quantité…)</small></span>
+        </label>
         <div class="cat-detail">
-          <input type="text" class="nature-detail-input" placeholder="Ex. : taille enfant 4-6 ans, 3 robes, pantalons…">
+          <label>Précisez (facultatif) :</label>
+          <input type="text" class="nature-detail-input" placeholder="Ex. : taille 4-6 ans, 3 robes, pantalons…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-chaussures">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Chaussures"> <span>👟 Chaussures</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Chaussures">
+          <span class="cat-emoji">👟</span>
+          <span>Chaussures<small class="cat-desc">Pointure, type, quantité…</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Précisez (facultatif) :</label>
           <input type="text" class="nature-detail-input" placeholder="Ex. : pointure 32-34, 2 paires de sandales…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-jouets">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Jouets"> <span>🧸 Jouets</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Jouets">
+          <span class="cat-emoji">🧸</span>
+          <span>Jouets<small class="cat-desc">Peluches, jeux, puzzles…</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Précisez (facultatif) :</label>
           <input type="text" class="nature-detail-input" placeholder="Ex. : pour enfants 2-8 ans, peluches, jeux de société…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-nourriture">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Nourriture non périssable"> <span>🛒 Nourriture non périssable</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Nourriture non périssable">
+          <span class="cat-emoji">🛒</span>
+          <span>Nourriture non périssable<small class="cat-desc">Riz, conserves, sucre…</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Précisez (facultatif) :</label>
           <input type="text" class="nature-detail-input" placeholder="Ex. : riz 10 kg, boîtes de conserve, sucre…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-scolaire">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Fournitures scolaires"> <span>✏️ Fournitures scolaires</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Fournitures scolaires">
+          <span class="cat-emoji">✏️</span>
+          <span>Fournitures scolaires<small class="cat-desc">Cahiers, stylos, cartables…</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Précisez (facultatif) :</label>
           <input type="text" class="nature-detail-input" placeholder="Ex. : cahiers, stylos, cartables, règles…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-couvertures">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Couvertures / draps"> <span>🛏️ Couvertures / draps</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Couvertures / draps">
+          <span class="cat-emoji">🛏️</span>
+          <span>Couvertures / draps<small class="cat-desc">Pour les lits des enfants</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Précisez (facultatif) :</label>
           <input type="text" class="nature-detail-input" placeholder="Ex. : 5 couvertures pour enfants, draps de lit…">
         </div>
       </div>
 
       <div class="nature-category" id="cat-autre">
-        <label class="cat-label"><input type="checkbox" class="nature-check" value="Autre"> <span>➕ Autre</span></label>
+        <label class="cat-label">
+          <input type="checkbox" class="nature-check" value="Autre">
+          <span class="cat-emoji">➕</span>
+          <span>Autre<small class="cat-desc">Tout ce qui vient du cœur</small></span>
+        </label>
         <div class="cat-detail">
+          <label>Décrivez :</label>
           <input type="text" class="nature-detail-input" placeholder="Décrivez librement ce que vous souhaitez apporter…">
         </div>
       </div>
 
       <div class="nature-err" id="natureErr">⚠ Veuillez cocher au moins une catégorie avant d'envoyer.</div>
 
+      <div class="nature-wa-preview" id="naturePreview">
+        <strong>📋 Aperçu de votre message WhatsApp :</strong>
+        <span id="naturePreviewText"></span>
+      </div>
+
       <button class="btn-wa-nature" id="sendNatureBtn" type="button">
         💬 Envoyer via WhatsApp
       </button>
-      <p class="privacy" style="margin-top:14px;text-align:center">Un message pré-rempli s'ouvrira dans WhatsApp avec le détail de vos dons.</p>
+
+      <div class="nature-contact">
+        📍 Les organisateurs vous contacteront pour organiser la remise des dons.<br>
+        <small>WhatsApp : <strong>+229 92 89 68 05</strong></small>
+      </div>
     </div>
   </div>
 </section>
@@ -1415,7 +1752,7 @@ function drawPoster(){
   ctx.fillText('Saint Thomas d\u2019Aquin', 668, 1258);
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffffff'; ctx.font = '600 26px Manrope, Arial, sans-serif';
-  ctx.fillText('WhatsApp : +229 01 92 89 68 05', W/2, 1322);
+  ctx.fillText('WhatsApp : +229 92 89 68 05', W/2, 1322);
 }
 drawPoster();
 document.getElementById('downloadPoster').addEventListener('click', function(){
@@ -1594,12 +1931,43 @@ document.getElementById('confirmerToggle').addEventListener('click', function(e)
 </script>
 
 <script>
-// --- Dons en nature : toggle catégorie + WhatsApp ---
+// --- Dons en nature : toggle catégorie + prévisualisation + WhatsApp ---
+function buildNatureMsg(){
+  var checked = document.querySelectorAll('.nature-check:checked');
+  if (!checked.length) return '';
+  var lines = [];
+  checked.forEach(function(cb){
+    var cat = cb.closest('.nature-category');
+    var detail = cat ? cat.querySelector('.nature-detail-input') : null;
+    var val = cb.value;
+    if (detail && detail.value.trim()) val += ' : ' + detail.value.trim();
+    lines.push('- ' + val);
+  });
+  return 'Bonjour, je souhaite apporter des dons en nature pour Noël Solidarité :\n' + lines.join('\n') + '\nMerci de me contacter pour organiser la remise.';
+}
+
+function updateNaturePreview(){
+  var preview = document.getElementById('naturePreview');
+  var previewText = document.getElementById('naturePreviewText');
+  var msg = buildNatureMsg();
+  if (msg && preview && previewText) {
+    previewText.textContent = msg;
+    preview.style.display = 'block';
+  } else if (preview) {
+    preview.style.display = 'none';
+  }
+}
+
 document.querySelectorAll('.nature-check').forEach(function(cb){
   cb.addEventListener('change', function(){
     var cat = cb.closest('.nature-category');
     if (cat) cat.classList.toggle('checked', cb.checked);
+    updateNaturePreview();
   });
+});
+
+document.querySelectorAll('.nature-detail-input').forEach(function(inp){
+  inp.addEventListener('input', updateNaturePreview);
 });
 
 document.getElementById('sendNatureBtn').addEventListener('click', function(){
@@ -1610,21 +1978,13 @@ document.getElementById('sendNatureBtn').addEventListener('click', function(){
     return;
   }
   err.style.display = 'none';
-  var lines = [];
-  checked.forEach(function(cb){
-    var cat = cb.closest('.nature-category');
-    var detail = cat ? cat.querySelector('.nature-detail-input') : null;
-    var val = cb.value;
-    if (detail && detail.value.trim()) val += ' : ' + detail.value.trim();
-    lines.push('- ' + val);
-  });
-  var msg = 'Bonjour, je souhaite apporter des dons en nature pour Noël Solidarité :\n' + lines.join('\n') + '\nMerci de me contacter pour organiser la remise.';
+  var msg = buildNatureMsg();
   window.open('https://wa.me/22992896805?text=' + encodeURIComponent(msg), '_blank');
 });
 
 // --- Animations 3D : tilt sur les cartes au hover ---
 (function(){
-  var TILT_MAX = 8; // degrés max
+  var TILT_MAX = 10; // degrés max
   function attachTilt(el){
     el.classList.add('card-3d');
     el.addEventListener('mousemove', function(e){
@@ -1634,8 +1994,8 @@ document.getElementById('sendNatureBtn').addEventListener('click', function(){
       var cx = r.width / 2, cy = r.height / 2;
       var rotY = ((x - cx) / cx) * TILT_MAX;
       var rotX = -((y - cy) / cy) * TILT_MAX;
-      el.style.transform = 'perspective(700px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) translateY(-6px)';
-      el.style.boxShadow = '0 24px 48px rgba(0,0,0,.35)';
+      el.style.transform = 'perspective(700px) rotateX(' + rotX + 'deg) rotateY(' + rotY + 'deg) translateY(-8px) translateZ(10px)';
+      el.style.boxShadow = '0 28px 56px rgba(0,0,0,.38)';
     });
     el.addEventListener('mouseleave', function(){
       el.style.transform = '';
@@ -1644,7 +2004,7 @@ document.getElementById('sendNatureBtn').addEventListener('click', function(){
   }
   // Apply to cards and org-cards only on non-touch devices
   if (!('ontouchstart' in window)) {
-    document.querySelectorAll('.grid4 .card, .organizers .org-card').forEach(attachTilt);
+    document.querySelectorAll('.grid4 .card, .organizers .org-card, .rep-card').forEach(attachTilt);
   }
 })();
 
@@ -1655,12 +2015,31 @@ document.getElementById('sendNatureBtn').addEventListener('click', function(){
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   function onScroll(){
     var scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    var maxDepth = 18;
-    var rotX = Math.min(scrollY / 60, maxDepth);
-    var tz = Math.min(scrollY / 12, 30);
+    var maxDepth = 20;
+    var rotX = Math.min(scrollY / 55, maxDepth);
+    var tz = Math.min(scrollY / 10, 36);
     heroTitle.style.transform = 'perspective(1000px) rotateX(-' + rotX + 'deg) translateZ(' + tz + 'px)';
   }
   window.addEventListener('scroll', onScroll, {passive: true});
+})();
+
+// --- Animations 3D : parallaxe des orbes avec la souris (effet de profondeur) ---
+(function(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var orbs = document.querySelectorAll('.orb');
+  if (!orbs.length) return;
+  var mx = 0, my = 0;
+  var depths = [0.025, 0.04, 0.03]; // chaque orbe bouge à une profondeur différente
+  document.addEventListener('mousemove', function(e){
+    mx = (e.clientX / window.innerWidth - 0.5) * 2; // -1 to 1
+    my = (e.clientY / window.innerHeight - 0.5) * 2; // -1 to 1
+    orbs.forEach(function(orb, i){
+      var d = depths[i] || 0.03;
+      var tx = mx * window.innerWidth * d;
+      var ty = my * window.innerHeight * d;
+      orb.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(1)';
+    });
+  }, {passive: true});
 })();
 
 // --- Révélations 3D au scroll (IntersectionObserver) ---
@@ -1673,7 +2052,7 @@ document.getElementById('sendNatureBtn').addEventListener('click', function(){
         io3d.unobserve(e.target);
       }
     });
-  }, {threshold: 0.1});
+  }, {threshold: 0.08});
   document.querySelectorAll('.reveal-3d').forEach(function(el){ io3d.observe(el); });
 })();
 </script></body>
