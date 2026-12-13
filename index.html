@@ -867,6 +867,225 @@ footer .thanks:hover {
   .reveal-3d { opacity: 1; transform: none; filter: none; }
 }
 
+/* ================================================================
+   MOBILE HERO FIX — layout propre sur téléphone
+   ================================================================ */
+@media(max-width:680px) {
+
+  /* ── Eyebrow : une seule ligne garantie ── */
+  .eyebrow {
+    font-size: .65rem;
+    padding: 5px 10px;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    max-width: calc(100vw - 40px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Grille hero : affiche | texte côte à côte ── */
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 108px 1fr;
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: start;
+    text-align: left;
+  }
+
+  /* ── Affiche : colonne gauche, lignes 1-4 ── */
+  .hero-poster {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    max-width: 108px;
+    margin: 0;
+    align-self: start;
+  }
+  .poster {
+    border-width: 3px;
+    border-radius: 16px;
+    animation: none; /* désactiver l'animation 3D sur mobile pour perf */
+  }
+
+  /* ── Caption et scroll-cue sous l'affiche ── */
+  .caption {
+    font-size: .68rem;
+    line-height: 1.25;
+    margin-top: 6px;
+    text-align: center;
+  }
+  .scroll-cue {
+    display: block;
+    text-align: center;
+    font-size: 1.1rem;
+    margin-top: 4px;
+    animation: none;
+  }
+
+  /* ── Contenu texte : colonne droite ── */
+  .hero-text, .hero-text > div { display: contents; }
+
+  .eyebrow {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    align-self: start;
+    margin-bottom: 2px;
+  }
+
+  h1 {
+    grid-column: 2;
+    grid-row: 2;
+    margin: 0;
+    font-size: 1.25rem;
+    line-height: 1.1;
+  }
+  h1 .grad {
+    display: block;
+    font-size: 1.5rem;
+    line-height: 1.05;
+  }
+  h1 em {
+    display: block;
+    font-size: .98rem;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+
+  .subtitle {
+    grid-column: 2;
+    grid-row: 3;
+    margin: 0;
+    font-size: .88rem;
+    line-height: 1.4;
+  }
+
+  /* ── Éléments pleine largeur sous la grille ── */
+  .orgs {
+    grid-column: 1 / -1;
+    grid-row: 6;
+    font-size: .82rem;
+    line-height: 1.5;
+    margin: 4px 0 0;
+    max-width: none;
+    text-align: center;
+  }
+
+  .types-line {
+    grid-column: 1 / -1;
+    grid-row: 7;
+    font-size: .88rem;
+    margin: 0;
+    text-align: center;
+  }
+  .types-line::before {
+    margin: 0 auto 8px;
+  }
+
+  .cta-row {
+    grid-column: 1 / -1;
+    grid-row: 8;
+    margin: 4px 0 0;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .cta-row .btn {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 8px;
+    font-size: .88rem;
+  }
+
+  .lights {
+    grid-column: 1 / -1;
+    grid-row: 9;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 2px 0 0;
+    font-size: .95rem;
+  }
+
+  .countdown {
+    grid-column: 1 / -1;
+    grid-row: 10;
+    margin: 4px 0 0;
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .cd {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 3px 5px;
+    border-radius: 12px;
+  }
+  .cd b { font-size: 1.25rem; }
+  .cd span { font-size: .56rem; letter-spacing: .06em; }
+
+  .cd-label {
+    grid-column: 1 / -1;
+    grid-row: 11;
+    text-align: center;
+    font-size: .84rem;
+    margin: 2px 0 0;
+  }
+
+  /* ── Poster wrap : pas de halo sur mobile ── */
+  .poster-halo { display: none; }
+  .chip-float  { display: none; }
+
+  /* ── Sections ── */
+  section, .tabpanel section { padding: 28px 0 32px; }
+  .tabpanel .hero, .hero     { padding: 16px 0 20px; }
+
+  /* ── Boites formulaire ── */
+  .donate-box, .nature-box, .poster-gen { padding: 20px 16px; border-radius: 22px; }
+
+  /* ── Organisateurs : 2 colonnes ── */
+  .organizers { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .org-card   { padding: 16px 12px; border-radius: 20px; animation: none; }
+  .org-card img { width: 72px; height: 72px; }
+  .org-card h3  { font-size: .95rem; }
+  .org-card p   { font-size: .82rem; }
+  .org-badge    { font-size: .6rem; padding: 4px 8px; animation: none; }
+
+  /* ── Représentants ── */
+  .reps { grid-template-columns: 1fr; gap: 12px; }
+  .card { padding: 16px 14px; border-radius: 18px; }
+
+  /* ── Footer ── */
+  footer { padding: 24px 16px 32px; }
+  footer .thanks { font-size: 1.15rem; }
+
+  /* ── Header ── */
+  header.top { top: 8px; padding: 0 10px; }
+  header.top .bar { gap: 6px; padding: 7px 8px 7px 12px; }
+  .brand { font-size: .86rem; }
+  .header-don { padding: 8px 10px; font-size: .82rem; }
+  .header-don .don-full { display: none; }
+  .header-don .don-short { display: inline; }
+  .theme-label { display: none; }
+
+  /* ── Désactiver animations 3D lourdes sur mobile ── */
+  .benefit      { animation: none; }
+  .wa-float     { animation: none; }
+  .marquee-track{ animation: marquee 28s linear infinite; }
+  .reveal-3d {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: none;
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal-3d.visible { opacity: 1; transform: none; }
+}
+
+@media(max-width:380px) {
+  .hero-grid { grid-template-columns: 92px 1fr; column-gap: 10px; }
+  .hero-poster { max-width: 92px; }
+  h1 .grad { font-size: 1.35rem; }
+  h1 em    { font-size: .9rem; }
+  .brand   { font-size: .8rem; }
+}
 </style>
 </head>
 <body>
@@ -1886,7 +2105,8 @@ document.getElementById('confirmerToggle').addEventListener('click', function(e)
     });
   }
 
-  if (!('ontouchstart' in window) && !reduced) {
+  var isMobile = window.innerWidth < 680 || ('ontouchstart' in window);
+  if (!isMobile && !reduced) {
     document.querySelectorAll('.grid4 .card').forEach(function(el) { attachTilt(el, 14); });
     document.querySelectorAll('.organizers .org-card').forEach(function(el) { attachTilt(el, 10); });
     document.querySelectorAll('.rep-card').forEach(function(el) { attachTilt(el, 8); });
@@ -1911,7 +2131,7 @@ document.getElementById('confirmerToggle').addEventListener('click', function(e)
   /* ── 3. Parallaxe orbes avec la souris (3 couches de profondeur) ─ */
   var orbs   = document.querySelectorAll('.orb');
   var depths = [.018, .035, .025];
-  if (orbs.length) {
+  if (orbs.length && !isMobile) {
     var mx = 0, my = 0, cx = innerWidth/2, cy = innerHeight/2;
     document.addEventListener('mousemove', function(e) {
       mx = (e.clientX - cx) / cx;
