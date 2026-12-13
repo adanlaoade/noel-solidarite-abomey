@@ -526,163 +526,344 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
   .rep-name{font-size:.84rem}
 }
 
-/* ============================================================
-   ANIMATIONS 3D — scène profonde, parallaxe, tilt, entrées Z
-   ============================================================ */
+/* ================================================================
+   ANIMATIONS 3D MASSIVES — Noël Solidarité
+   ================================================================ */
 
-/* Stage hero */
-.hero-3d-stage{perspective:1400px;perspective-origin:50% 35%;transform-style:preserve-3d}
-
-/* Titre hero — profondeur au scroll via JS */
-.hero-title-3d{
-  will-change:transform;
-  transform-style:preserve-3d;
-  transition:transform .06s linear;
-  text-shadow:0 4px 32px rgba(200,16,46,.3),0 1px 0 rgba(0,0,0,.5);
+/* ── Scène globale ─────────────────────────────────────────────── */
+.hero-3d-stage {
+  perspective: 1600px;
+  perspective-origin: 50% 30%;
+  transform-style: preserve-3d;
 }
 
-/* Affiche : flottement 3D continu */
-@keyframes float3d{
-  0%  {transform:rotate(1.6deg) perspective(900px) rotateX(0deg)  rotateY(-3deg) translateZ(0px)}
-  33% {transform:rotate(1.6deg) perspective(900px) rotateX(3deg)  rotateY(2deg)  translateZ(14px)}
-  66% {transform:rotate(1.6deg) perspective(900px) rotateX(-2deg) rotateY(4deg)  translateZ(8px)}
-  100%{transform:rotate(1.6deg) perspective(900px) rotateX(0deg)  rotateY(-3deg) translateZ(0px)}
-}
-.poster{animation:float3d 7s ease-in-out infinite;transform-origin:center center}
-.poster:hover{
-  animation:none;
-  transform:rotate(0deg) translateY(-8px) scale(1.02) perspective(900px) rotateX(2deg) translateZ(20px);
+/* ── Titre hero : parallaxe scroll JS ──────────────────────────── */
+.hero-title-3d {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform .05s linear;
+  text-shadow:
+    0 2px 0 rgba(0,0,0,.6),
+    0 8px 40px rgba(200,16,46,.4),
+    0 0 80px rgba(245,179,1,.2);
 }
 
-/* Cards tilt 3D (JS) */
-.card-3d{
-  will-change:transform;
-  transform-style:preserve-3d;
-  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s;
+/* ── Affiche : vol 3D continu ───────────────────────────────────── */
+@keyframes posterFly {
+  0%   { transform: rotate(1.6deg) perspective(1000px) rotateX(0deg)   rotateY(-4deg)  rotateZ(0deg)   translateZ(0px)  }
+  25%  { transform: rotate(1.6deg) perspective(1000px) rotateX(4deg)   rotateY(2deg)   rotateZ(.5deg)  translateZ(18px) }
+  50%  { transform: rotate(1.6deg) perspective(1000px) rotateX(-3deg)  rotateY(5deg)   rotateZ(-.5deg) translateZ(10px) }
+  75%  { transform: rotate(1.6deg) perspective(1000px) rotateX(2deg)   rotateY(-2deg)  rotateZ(.3deg)  translateZ(14px) }
+  100% { transform: rotate(1.6deg) perspective(1000px) rotateX(0deg)   rotateY(-4deg)  rotateZ(0deg)   translateZ(0px)  }
 }
-.card-3d::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 50%,rgba(255,255,255,.04));
-  pointer-events:none;opacity:0;transition:opacity .2s;
+.poster {
+  animation: posterFly 8s ease-in-out infinite;
+  transform-origin: center center;
+  transform-style: preserve-3d;
 }
-.card-3d:hover::after{opacity:1}
-
-/* Sections : entrée depuis la profondeur */
-.reveal-3d{
-  opacity:0;
-  transform:perspective(1000px) translateZ(-80px) translateY(32px) rotateX(6deg);
-  filter:blur(5px);
-  transition:opacity .95s cubic-bezier(.22,1,.36,1),
-             transform .95s cubic-bezier(.22,1,.36,1),
-             filter .9s;
-}
-.reveal-3d.visible{opacity:1;transform:perspective(1000px) translateZ(0) translateY(0) rotateX(0deg);filter:blur(0)}
-
-/* Countdown : retournement 3D à chaque seconde */
-@keyframes flipDigit{
-  0%  {transform:perspective(400px) rotateX(0deg)}
-  40% {transform:perspective(400px) rotateX(-90deg)}
-  60% {transform:perspective(400px) rotateX(-90deg)}
-  100%{transform:perspective(400px) rotateX(0deg)}
-}
-.cd{transform-style:preserve-3d;position:relative}
-.cd.pop{animation:flipDigit .4s cubic-bezier(.22,1,.36,1)}
-
-/* Lights 3D */
-@keyframes spin3d{
-  0%  {transform:perspective(300px) rotateY(0deg)   rotateX(0deg)}
-  50% {transform:perspective(300px) rotateY(180deg) rotateX(18deg)}
-  100%{transform:perspective(300px) rotateY(360deg) rotateX(0deg)}
-}
-.lights span{display:inline-block;animation:twinkle 1.8s ease-in-out infinite,spin3d 9s linear infinite}
-.lights span:nth-child(2){animation-delay:.45s,.9s}
-.lights span:nth-child(3){animation-delay:.9s,1.8s}
-.lights span:nth-child(4){animation-delay:1.35s,2.7s}
-.lights span:nth-child(5){animation-delay:.6s,1.2s}
-
-/* Benefit : oscillation 3D */
-@keyframes tiltBenefit{
-  0%,100%{transform:perspective(900px) rotateX(0deg)    rotateY(0deg)}
-  25%    {transform:perspective(900px) rotateX(1.5deg)  rotateY(0.8deg)}
-  75%    {transform:perspective(900px) rotateX(-1deg)   rotateY(-1deg)}
-}
-.benefit{animation:tiltBenefit 10s ease-in-out infinite}
-
-/* Boites formulaire : profondeur au hover */
-.donate-box,.nature-box,.poster-gen,.poster-invite{
-  transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s;
-}
-.donate-box:hover,.nature-box:hover{
-  transform:perspective(1000px) translateZ(8px);
-  box-shadow:var(--shadow),0 0 60px rgba(245,179,1,.12);
+.poster:hover {
+  animation: none;
+  transform: rotate(0deg) perspective(1000px) rotateX(3deg) rotateY(0deg) translateZ(28px) scale(1.03);
+  transition: transform .5s cubic-bezier(.22,1,.36,1);
 }
 
-/* Rep cards : entrée en Z */
-.rep-card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s}
-.rep-card:hover{transform:perspective(600px) translateZ(12px) translateY(-4px);box-shadow:var(--shadow)}
-
-/* Marquee 3D : effet de bande qui tourne */
-@keyframes marquee3d{
-  0%  {transform:perspective(800px) rotateX(0deg)   translateX(0)}
-  50% {transform:perspective(800px) rotateX(2deg)   translateX(-25%)}
-  100%{transform:perspective(800px) rotateX(0deg)   translateX(-50%)}
+/* ── Halo de l'affiche qui pulse en 3D ─────────────────────────── */
+@keyframes haloPulse {
+  0%,100% { transform: scale(1)   translateZ(-20px); opacity: .4 }
+  50%      { transform: scale(1.1) translateZ(-10px); opacity: .7 }
 }
-.marquee-track{animation:marquee3d 30s linear infinite}
+.poster-halo { animation: haloPulse 4s ease-in-out infinite; }
 
-/* Orbes : répondent à la souris via JS */
-.orb{transition:transform .15s linear}
-
-/* Nav tabs : entrée en flip */
-.tabnav.open .tab-btn{
-  animation:tabFlipIn .35s cubic-bezier(.22,1,.36,1) both;
+/* ── Chips flottantes : spirale 3D ─────────────────────────────── */
+@keyframes chipOrbit {
+  0%   { transform: perspective(600px) translateY(0px)   rotateX(0deg)  rotateY(0deg)   }
+  25%  { transform: perspective(600px) translateY(-12px) rotateX(8deg)  rotateY(10deg)  }
+  50%  { transform: perspective(600px) translateY(-6px)  rotateX(-4deg) rotateY(20deg)  }
+  75%  { transform: perspective(600px) translateY(-10px) rotateX(6deg)  rotateY(10deg)  }
+  100% { transform: perspective(600px) translateY(0px)   rotateX(0deg)  rotateY(0deg)   }
 }
-.tabnav.open .tab-btn:nth-child(2){animation-delay:.05s}
-.tabnav.open .tab-btn:nth-child(3){animation-delay:.1s}
-.tabnav.open .tab-btn:nth-child(4){animation-delay:.15s}
-.tabnav.open .tab-btn:nth-child(5){animation-delay:.2s}
-@keyframes tabFlipIn{
-  from{opacity:0;transform:perspective(600px) rotateX(-40deg) translateY(-10px)}
-  to  {opacity:1;transform:perspective(600px) rotateX(0deg)   translateY(0)}
+.chip-float {
+  animation: chipOrbit 5s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.chip2 { animation-delay: -2.5s; }
+
+/* ── Cards : tilt 3D (JS) + éclat intérieur ───────────────────── */
+.card-3d {
+  will-change: transform;
+  transform-style: preserve-3d;
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s;
+}
+.card-3d::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(255,255,255,.18) 0%,
+    transparent 40%,
+    rgba(255,255,255,.06) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s;
+  z-index: 1;
+}
+.card-3d:hover::before { opacity: 1; }
+
+/* ── Sections : entrée depuis la profondeur ────────────────────── */
+.reveal-3d {
+  opacity: 0;
+  transform: perspective(1200px) translateZ(-120px) translateY(40px) rotateX(10deg);
+  filter: blur(6px);
+  transition:
+    opacity 1s cubic-bezier(.22,1,.36,1),
+    transform 1s cubic-bezier(.22,1,.36,1),
+    filter .95s;
+}
+.reveal-3d.visible {
+  opacity: 1;
+  transform: perspective(1200px) translateZ(0) translateY(0) rotateX(0deg);
+  filter: blur(0);
 }
 
-/* Garland bulbs : scintillement 3D */
-@keyframes bulbSpin{
-  0%,100%{transform:translate(-50%,-50%) rotateY(0deg)   scale(1)}
-  50%    {transform:translate(-50%,-50%) rotateY(180deg) scale(1.15)}
+/* ── Countdown : retournement 3D style flip clock ─────────────── */
+.cd {
+  transform-style: preserve-3d;
+  position: relative;
+  transition: transform .3s cubic-bezier(.22,1,.36,1);
 }
-.garland .bulb:nth-child(odd){animation:bulbGlow 1.6s ease-in-out infinite,bulbSpin 4s linear infinite}
-.garland .bulb:nth-child(even){animation:bulbGlow 1.6s ease-in-out infinite .8s,bulbSpin 4s linear infinite reverse}
-
-/* Footer : thanks en 3D */
-footer .thanks{
-  transition:transform .4s cubic-bezier(.22,1,.36,1);
+@keyframes flipClock {
+  0%   { transform: perspective(500px) rotateX(0deg)   scale(1) }
+  20%  { transform: perspective(500px) rotateX(-95deg) scale(.95) }
+  21%  { transform: perspective(500px) rotateX(90deg)  scale(.95) }
+  100% { transform: perspective(500px) rotateX(0deg)   scale(1) }
 }
-footer .thanks:hover{
-  transform:perspective(400px) rotateX(-8deg) scale(1.04);
-  display:inline-block;
+.cd.pop { animation: flipClock .5s cubic-bezier(.22,1,.36,1); }
+
+/* ── Lumières : spin 3D + twinkle ─────────────────────────────── */
+@keyframes spin3d {
+  0%   { transform: perspective(300px) rotateY(0deg)   rotateX(0deg)   scale(1) }
+  33%  { transform: perspective(300px) rotateY(120deg) rotateX(20deg)  scale(1.2) }
+  66%  { transform: perspective(300px) rotateY(240deg) rotateX(-15deg) scale(.9) }
+  100% { transform: perspective(300px) rotateY(360deg) rotateX(0deg)   scale(1) }
+}
+.lights span {
+  display: inline-block;
+  animation: twinkle 1.8s ease-in-out infinite, spin3d 7s linear infinite;
+}
+.lights span:nth-child(2) { animation-delay: .36s, 1.4s }
+.lights span:nth-child(3) { animation-delay: .72s, 2.8s }
+.lights span:nth-child(4) { animation-delay: 1.08s, 4.2s }
+.lights span:nth-child(5) { animation-delay: .6s, .7s }
+
+/* ── Benefit bloc : respiration 3D ────────────────────────────── */
+@keyframes benefitBreathe {
+  0%,100% { transform: perspective(1000px) rotateX(0deg)   rotateY(0deg)   scale(1) }
+  25%     { transform: perspective(1000px) rotateX(2deg)   rotateY(1deg)   scale(1.005) }
+  50%     { transform: perspective(1000px) rotateX(-1.5deg) rotateY(-1.5deg) scale(1.01) }
+  75%     { transform: perspective(1000px) rotateX(1deg)   rotateY(2deg)   scale(1.005) }
+}
+.benefit { animation: benefitBreathe 12s ease-in-out infinite; }
+
+/* ── Org cards : lévitation 3D ─────────────────────────────────── */
+@keyframes orgLevitate {
+  0%,100% { transform: perspective(800px) translateZ(0px)  rotateX(0deg)   rotateY(0deg) }
+  33%     { transform: perspective(800px) translateZ(10px) rotateX(-2deg)  rotateY(1deg) }
+  66%     { transform: perspective(800px) translateZ(6px)  rotateX(1deg)   rotateY(-2deg) }
+}
+.org-card {
+  animation: orgLevitate 8s ease-in-out infinite;
+  transform-style: preserve-3d;
+}
+.org-card:nth-child(2) { animation-delay: -4s; }
+.org-card:nth-child(3) { animation-delay: -2s; }
+.org-card:nth-child(4) { animation-delay: -6s; }
+/* Hover : stop animation + tilt interactif (JS) */
+.org-card:hover { animation: none; }
+
+/* ── Logos org : rotation lente 3D ─────────────────────────────── */
+@keyframes logoSpin {
+  0%,100% { transform: perspective(400px) rotateY(0deg) }
+  50%     { transform: perspective(400px) rotateY(360deg) }
+}
+.org-card img:hover {
+  animation: logoSpin 1.2s cubic-bezier(.22,1,.36,1);
 }
 
+/* ── Marquee : bande en perspective ────────────────────────────── */
+@keyframes marquee3d {
+  0%   { transform: perspective(1200px) rotateX(0deg)   translateX(0) }
+  25%  { transform: perspective(1200px) rotateX(3deg)   translateX(-12.5%) }
+  50%  { transform: perspective(1200px) rotateX(0deg)   translateX(-25%) }
+  75%  { transform: perspective(1200px) rotateX(-3deg)  translateX(-37.5%) }
+  100% { transform: perspective(1200px) rotateX(0deg)   translateX(-50%) }
+}
+.marquee-track { animation: marquee3d 28s linear infinite; }
 
-/* ---- Dons en nature ---- */
-.nature-box{max-width:760px;margin:0 auto;background:var(--glass-strong);border:1px solid var(--glass-border);border-radius:30px;padding:38px 36px;backdrop-filter:blur(24px) saturate(1.5);-webkit-backdrop-filter:blur(24px) saturate(1.5);box-shadow:var(--shadow);text-align:left}
-.nature-intro{padding:14px 18px;background:var(--glass);border:1px solid var(--glass-border);border-left:5px solid var(--gold);border-radius:14px;font-size:.97rem;line-height:1.6;margin-bottom:18px}
-.nature-category{margin-top:14px;border:1px solid var(--glass-border);border-radius:20px;padding:18px 22px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .25s,background .25s,transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
-.nature-category:hover{transform:perspective(600px) translateZ(4px);box-shadow:var(--shadow-sm)}
-.nature-category.checked{border-color:rgba(245,179,1,.65);background:linear-gradient(135deg,rgba(245,179,1,.12),rgba(200,16,46,.07));box-shadow:0 8px 24px rgba(245,179,1,.18)}
-.nature-category label.cat-label{display:flex;align-items:center;gap:14px;cursor:pointer;font-weight:800;font-size:1.05rem;font-family:"Playfair Display","Fraunces",Georgia,serif}
-.nature-category input[type=checkbox]{width:22px;height:22px;min-height:0;border-radius:7px;padding:0;margin:0;cursor:pointer;accent-color:var(--gold-deep);flex:0 0 22px}
-.cat-desc{display:block;font-size:.82rem;font-weight:600;color:var(--muted);font-family:"Manrope",sans-serif;margin-top:2px}
-@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-.nature-category .cat-detail{margin-top:12px;display:none;animation:fadeIn .3s ease}
-.nature-category.checked .cat-detail{display:block}
-.nature-category .cat-detail input[type=text]{font-size:.95rem;padding:11px 16px;border-radius:14px;min-height:0;margin-top:8px}
-.nature-category .cat-detail label{margin-top:0;font-size:.88rem;color:var(--muted);font-weight:700;font-family:"Manrope",sans-serif}
-.nature-err{background:rgba(200,16,46,.14);border:1px solid rgba(200,16,46,.4);border-radius:14px;padding:14px 18px;font-size:.93rem;margin-top:16px;display:none;color:var(--text)}
-.btn-wa-nature{background:linear-gradient(135deg,#2ee06f,#128c4a);color:#fff;box-shadow:0 12px 28px rgba(18,140,74,.4);border:0;width:100%;margin-top:22px;text-align:center;font-size:1.08rem;padding:18px 24px;border-radius:999px;cursor:pointer;font-family:"Playfair Display","Fraunces",Georgia,serif;font-weight:900;letter-spacing:.02em;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s;position:relative;overflow:hidden}
-.btn-wa-nature:hover{transform:translateY(-3px) scale(1.02)}
-.btn-wa-nature::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .6s}
-.btn-wa-nature:hover::after{left:130%}
-@media(max-width:640px){.nature-box{padding:20px 16px;border-radius:22px}.nature-category{padding:14px 16px;border-radius:16px}.btn-wa-nature{font-size:.97rem;padding:15px 18px}.nature-intro{padding:12px 14px;font-size:.93rem}}
+/* ── Eyebrow badges : entrée tournoyante ───────────────────────── */
+@keyframes eyebrowPop {
+  0%   { transform: perspective(400px) rotateX(-90deg) scale(.6); opacity: 0 }
+  60%  { transform: perspective(400px) rotateX(10deg)  scale(1.05); opacity: 1 }
+  100% { transform: perspective(400px) rotateX(0deg)   scale(1); opacity: 1 }
+}
+.eyebrow  { animation: eyebrowPop .9s cubic-bezier(.22,1,.36,1) both; }
+.eyebrow2 { animation: eyebrowPop .9s cubic-bezier(.22,1,.36,1) both; }
+
+/* ── Boutons : effet de profondeur au hover ─────────────────────── */
+.btn {
+  transform-style: preserve-3d;
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s;
+}
+.btn:hover {
+  transform: perspective(400px) translateZ(8px) translateY(-3px) rotateX(-4deg);
+}
+.btn:active {
+  transform: perspective(400px) translateZ(-4px) translateY(1px) rotateX(2deg);
+}
+
+/* ── Boutons WA flottant : rotation 3D continue ────────────────── */
+@keyframes waFloat {
+  0%,100% { transform: perspective(300px) rotateY(0deg)   rotateX(0deg)   scale(1) }
+  50%     { transform: perspective(300px) rotateY(15deg)  rotateX(-5deg)  scale(1.05) }
+}
+.wa-float { animation: waFloat 4s ease-in-out infinite; }
+
+/* ── Nav tabs : entrée en cascade flip ─────────────────────────── */
+@keyframes tabFlip {
+  from { transform: perspective(600px) rotateX(-60deg) translateY(-16px); opacity: 0 }
+  to   { transform: perspective(600px) rotateX(0deg)   translateY(0); opacity: 1 }
+}
+.tabnav.open .tab-btn {
+  animation: tabFlip .4s cubic-bezier(.22,1,.36,1) both;
+}
+.tabnav.open .tab-btn:nth-child(1) { animation-delay: 0s }
+.tabnav.open .tab-btn:nth-child(2) { animation-delay: .05s }
+.tabnav.open .tab-btn:nth-child(3) { animation-delay: .10s }
+.tabnav.open .tab-btn:nth-child(4) { animation-delay: .15s }
+.tabnav.open .tab-btn:nth-child(5) { animation-delay: .20s }
+
+/* ── Countdown cards : perspective au hover ─────────────────────── */
+.cd:hover {
+  transform: perspective(400px) translateZ(12px) rotateX(-6deg);
+}
+
+/* ── Formulaires : glisse depuis la profondeur ──────────────────── */
+.donate-box, .nature-box, .poster-gen {
+  transition: transform .45s cubic-bezier(.22,1,.36,1), box-shadow .45s;
+  transform-style: preserve-3d;
+}
+.donate-box:hover, .nature-box:hover {
+  transform: perspective(1200px) translateZ(12px) rotateX(-1deg);
+  box-shadow: var(--shadow), 0 0 80px rgba(245,179,1,.15);
+}
+
+/* ── Summary box : profondeur ───────────────────────────────────── */
+.summary {
+  transition: transform .3s cubic-bezier(.22,1,.36,1);
+}
+.summary:hover {
+  transform: perspective(800px) translateZ(8px);
+}
+
+/* ── Progress bar : effet vague 3D ─────────────────────────────── */
+#progress {
+  transform-origin: left center;
+  animation: progressGlow 2s ease-in-out infinite;
+}
+@keyframes progressGlow {
+  0%,100% { box-shadow: 0 0 8px rgba(245,179,1,.5) }
+  50%     { box-shadow: 0 0 20px rgba(245,179,1,1), 0 0 40px rgba(200,16,46,.4) }
+}
+
+/* ── Garland bulbs : rotation 3D par paires ─────────────────────── */
+@keyframes bulbRotate3d {
+  0%,100% { transform: translate(-50%,-50%) rotateY(0deg)   rotateX(0deg) }
+  50%     { transform: translate(-50%,-50%) rotateY(180deg) rotateX(15deg) }
+}
+.garland .bulb:nth-child(odd)  {
+  animation: bulbGlow 1.6s ease-in-out infinite, bulbRotate3d 3s linear infinite;
+}
+.garland .bulb:nth-child(even) {
+  animation: bulbGlow 1.6s ease-in-out infinite .8s, bulbRotate3d 3s linear infinite reverse .4s;
+}
+
+/* ── Orbes : perspective dynamique (JS les bouge) ─────────────── */
+.orb { transition: transform .2s linear; transform-style: preserve-3d; }
+
+/* ── H2 titres de section : entrée en glissé Z ─────────────────── */
+h2.reveal { transition-delay: .1s; }
+
+/* ── Rep cards : effet 3D au hover ─────────────────────────────── */
+.rep-card {
+  transition: transform .35s cubic-bezier(.22,1,.36,1), box-shadow .35s;
+}
+.rep-card:hover {
+  transform: perspective(700px) translateZ(14px) translateY(-5px) rotateX(-2deg);
+  box-shadow: var(--shadow);
+}
+
+/* ── Avatar rep : spin 3D rapide au hover ───────────────────────── */
+.rep-avatar {
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+.rep-card:hover .rep-avatar {
+  transform: perspective(200px) rotateY(360deg);
+}
+
+/* ── Scroll cue : rebond 3D ─────────────────────────────────────── */
+@keyframes bob3d {
+  0%,100% { transform: perspective(300px) translateY(0)   rotateX(0deg) }
+  40%     { transform: perspective(300px) translateY(-14px) rotateX(15deg) }
+  60%     { transform: perspective(300px) translateY(-10px) rotateX(10deg) }
+}
+.scroll-cue { animation: bob3d 2.8s ease-in-out infinite; }
+
+/* ── Footer thanks : hover 3D ───────────────────────────────────── */
+footer .thanks {
+  display: inline-block;
+  transition: transform .4s cubic-bezier(.22,1,.36,1);
+}
+footer .thanks:hover {
+  transform: perspective(500px) rotateX(-10deg) rotateY(5deg) scale(1.06);
+}
+
+/* ── Unstim strip : glissement Z ───────────────────────────────── */
+.unstim-strip {
+  transition: transform .35s cubic-bezier(.22,1,.36,1);
+}
+.unstim-strip:hover {
+  transform: perspective(800px) translateZ(10px);
+}
+
+/* ── Badge org : rotation lente ─────────────────────────────────── */
+@keyframes badgeSpin {
+  0%,100% { transform: perspective(300px) rotateY(0deg) }
+  50%     { transform: perspective(300px) rotateY(8deg) }
+}
+.org-badge { animation: badgeSpin 6s ease-in-out infinite; }
+
+/* ── Snow canvas : effet perspective (via CSS transform) ────────── */
+#snow { transform-origin: top center; }
+
+/* ── Nature category : tilt doux ───────────────────────────────── */
+.nature-category {
+  transition: border-color .25s, background .25s, transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s;
+}
+.nature-category:hover {
+  transform: perspective(800px) translateZ(6px) rotateX(-1deg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* prefers-reduced-motion : désactiver tout */
+@media (prefers-reduced-motion: reduce) {
+  .poster, .poster-halo, .chip-float, .lights span,
+  .benefit, .org-card, .wa-float, .scroll-cue,
+  .org-badge, .garland .bulb, #progress,
+  .marquee-track { animation: none !important; }
+  .reveal-3d { opacity: 1; transform: none; filter: none; }
+}
 
 </style>
 </head>
@@ -1673,102 +1854,198 @@ document.getElementById('confirmerToggle').addEventListener('click', function(e)
 </script>
 </body>
 
-<script>
-// === Dons en nature : toggle + prévisualisation + WhatsApp ===
-function buildNatureMsg(){
-  var checked = document.querySelectorAll('.nature-check:checked');
-  if (!checked.length) return '';
-  var lines = [];
-  checked.forEach(function(cb){
-    var cat = cb.closest('.nature-category');
-    var detail = cat ? cat.querySelector('.nature-detail-input') : null;
-    var val = cb.value;
-    if (detail && detail.value.trim()) val += ' : ' + detail.value.trim();
-    lines.push('- ' + val);
-  });
-  return 'Bonjour, je souhaite apporter des dons en nature pour Noël Solidarité :\n' + lines.join('\n') + '\nMerci de me contacter pour organiser la remise.';
-}
-function updateNaturePreview(){
-  var preview = document.getElementById('naturePreview');
-  var previewText = document.getElementById('naturePreviewText');
-  if (!preview || !previewText) return;
-  var msg = buildNatureMsg();
-  previewText.textContent = msg;
-  preview.style.display = msg ? 'block' : 'none';
-}
-document.querySelectorAll('.nature-check').forEach(function(cb){
-  cb.addEventListener('change', function(){
-    var cat = cb.closest('.nature-category');
-    if (cat) cat.classList.toggle('checked', cb.checked);
-    updateNaturePreview();
-  });
-});
-document.querySelectorAll('.nature-detail-input').forEach(function(inp){
-  inp.addEventListener('input', updateNaturePreview);
-});
-var sendNatureBtn = document.getElementById('sendNatureBtn');
-if (sendNatureBtn) {
-  sendNatureBtn.addEventListener('click', function(){
-    var err = document.getElementById('natureErr');
-    var msg = buildNatureMsg();
-    if (!msg) { err.style.display = 'block'; return; }
-    err.style.display = 'none';
-    window.open('https://wa.me/22992896805?text=' + encodeURIComponent(msg), '_blank');
-  });
-}
 
-// === Animations 3D ===
-(function(){
-  var TILT = 10;
-  function attachTilt(el){
+<script>
+/* ================================================================
+   JS ANIMATIONS 3D MASSIVES — Noël Solidarité
+   ================================================================ */
+(function() {
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── 1. Tilt 3D sur toutes les cards ──────────────────────────── */
+  function attachTilt(el, maxDeg) {
+    maxDeg = maxDeg || 12;
     el.classList.add('card-3d');
-    el.addEventListener('mousemove', function(e){
-      var r = el.getBoundingClientRect();
-      var rotY = ((e.clientX - r.left) / r.width  - .5) * 2 * TILT;
-      var rotX = -((e.clientY - r.top)  / r.height - .5) * 2 * TILT;
-      el.style.transform = 'perspective(700px) rotateX('+rotX+'deg) rotateY('+rotY+'deg) translateY(-8px) translateZ(10px)';
-      el.style.boxShadow = '0 28px 56px rgba(0,0,0,.4)';
+    var raf = null;
+    el.addEventListener('mousemove', function(e) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(function() {
+        var r   = el.getBoundingClientRect();
+        var rotY = ((e.clientX - r.left) / r.width  - .5) * 2 * maxDeg;
+        var rotX = -((e.clientY - r.top)  / r.height - .5) * 2 * maxDeg;
+        var tz   = Math.abs(rotX) * 1.5 + Math.abs(rotY) * 1.5;
+        el.style.transform = 'perspective(700px) rotateX('+rotX+'deg) rotateY('+rotY+'deg) translateZ('+tz+'px) translateY(-8px)';
+        el.style.boxShadow = '0 '+( 20 + tz)+'px '+(40+tz*2)+'px rgba(0,0,0,.45)';
+      });
     });
-    el.addEventListener('mouseleave', function(){
+    el.addEventListener('mouseleave', function() {
       el.style.transform = '';
       el.style.boxShadow = '';
     });
   }
-  if (!('ontouchstart' in window))
-    document.querySelectorAll('.grid4 .card, .organizers .org-card, .rep-card').forEach(attachTilt);
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('ontouchstart' in window) && !reduced) {
+    document.querySelectorAll('.grid4 .card').forEach(function(el) { attachTilt(el, 14); });
+    document.querySelectorAll('.organizers .org-card').forEach(function(el) { attachTilt(el, 10); });
+    document.querySelectorAll('.rep-card').forEach(function(el) { attachTilt(el, 8); });
+    document.querySelectorAll('.donate-box, .nature-box').forEach(function(el) { attachTilt(el, 4); });
+  }
 
-  // Parallaxe titre hero au scroll
+  if (reduced) return;
+
+  /* ── 2. Parallaxe titre hero au scroll ────────────────────────── */
   var heroTitle = document.querySelector('.hero-title-3d');
   if (heroTitle) {
-    window.addEventListener('scroll', function(){
+    window.addEventListener('scroll', function() {
       var sy = window.pageYOffset || document.documentElement.scrollTop;
-      heroTitle.style.transform = 'perspective(1000px) rotateX(-'+Math.min(sy/55,20)+'deg) translateZ('+Math.min(sy/10,36)+'px)';
-    }, {passive:true});
+      var rotX = Math.min(sy / 50, 22);
+      var tz   = Math.min(sy / 9,  40);
+      var skew = Math.min(sy / 400, 2);
+      heroTitle.style.transform =
+        'perspective(1000px) rotateX(-'+rotX+'deg) translateZ('+tz+'px) skewX('+skew+'deg)';
+    }, {passive: true});
   }
 
-  // Parallaxe orbes avec la souris
-  var orbs = document.querySelectorAll('.orb');
-  var depths = [.025, .04, .03];
+  /* ── 3. Parallaxe orbes avec la souris (3 couches de profondeur) ─ */
+  var orbs   = document.querySelectorAll('.orb');
+  var depths = [.018, .035, .025];
   if (orbs.length) {
-    document.addEventListener('mousemove', function(e){
-      var mx = (e.clientX / innerWidth  - .5) * 2;
-      var my = (e.clientY / innerHeight - .5) * 2;
-      orbs.forEach(function(orb, i){
-        var d = depths[i] || .03;
-        orb.style.transform = 'translate('+mx*innerWidth*d+'px,'+my*innerHeight*d+'px)';
+    var mx = 0, my = 0, cx = innerWidth/2, cy = innerHeight/2;
+    document.addEventListener('mousemove', function(e) {
+      mx = (e.clientX - cx) / cx;
+      my = (e.clientY - cy) / cy;
+      orbs.forEach(function(orb, i) {
+        var d = depths[i] || .02;
+        var tx = mx * innerWidth  * d;
+        var ty = my * innerHeight * d;
+        var tz = Math.sqrt(tx*tx + ty*ty) * 0.5;
+        orb.style.transform =
+          'translate3d('+tx+'px,'+ty+'px,'+tz+'px) scale('+(1+d*.5)+')';
       });
-    }, {passive:true});
+    }, {passive: true});
+    window.addEventListener('resize', function() { cx=innerWidth/2; cy=innerHeight/2; });
   }
 
-  // Révélations 3D au scroll
-  var io3d = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if (e.isIntersecting){ e.target.classList.add('visible'); io3d.unobserve(e.target); }
+  /* ── 4. Parallaxe sections : chaque section bouge à sa propre profondeur ── */
+  var sections = document.querySelectorAll('section');
+  window.addEventListener('scroll', function() {
+    var sy = window.pageYOffset;
+    sections.forEach(function(sec, i) {
+      var r = sec.getBoundingClientRect();
+      var progress = 1 - (r.top / window.innerHeight);
+      if (progress < -0.2 || progress > 1.3) return;
+      var depth = (i % 3) * 2;
+      var rotX  = (progress - .5) * depth;
+      sec.style.transform = 'perspective(1400px) rotateX('+rotX+'deg)';
     });
-  }, {threshold: .08});
-  document.querySelectorAll('.reveal-3d').forEach(function(el){ io3d.observe(el); });
+  }, {passive: true});
+
+  /* ── 5. Révélations 3D au scroll ─────────────────────────────── */
+  var io = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: .07, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal-3d').forEach(function(el) { io.observe(el); });
+
+  /* ── 6. Gyroscope sur mobile (si permission accordée) ─────────── */
+  if (typeof DeviceOrientationEvent !== 'undefined' && heroTitle) {
+    window.addEventListener('deviceorientation', function(e) {
+      var beta  = Math.min(Math.max(e.beta  || 0, -20), 20);
+      var gamma = Math.min(Math.max(e.gamma || 0, -20), 20);
+      heroTitle.style.transform =
+        'perspective(1000px) rotateX('+(beta*.4)+'deg) rotateY('+(gamma*.4)+'deg)';
+    }, {passive: true});
+  }
+
+  /* ── 7. Canvas de neige en perspective 3D ─────────────────────── */
+  var snowCanvas = document.getElementById('snow');
+  if (snowCanvas) {
+    snowCanvas.style.transform = 'perspective(2000px) rotateX(2deg)';
+    snowCanvas.style.transformOrigin = 'top center';
+  }
+
+  /* ── 8. Effet "depth of field" sur le scroll des cartes ────────── */
+  var allCards = document.querySelectorAll('.grid4 .card, .rep-card, .org-card');
+  var ioCards  = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      var ratio = e.intersectionRatio;
+      e.target.style.filter = ratio < .3
+        ? 'blur('+(2 - ratio * 6)+'px)'
+        : '';
+    });
+  }, { threshold: Array.from({length:11}, function(_,i){ return i*.1; }) });
+  allCards.forEach(function(c) { ioCards.observe(c); });
+
+  /* ── 9. Countdown : effet de chute 3D à chaque changement ────── */
+  var cdObserver = new MutationObserver(function(muts) {
+    muts.forEach(function(m) {
+      var cd = m.target.closest('.cd');
+      if (cd) {
+        cd.classList.remove('pop');
+        void cd.offsetWidth;
+        cd.classList.add('pop');
+      }
+    });
+  });
+  document.querySelectorAll('.cd b').forEach(function(b) {
+    cdObserver.observe(b, { childList: true, characterData: true, subtree: true });
+  });
+
+  /* ── 10. Hero poster : réaction à la souris en 3D (magnétisme) ── */
+  var posterWrap = document.querySelector('.poster-wrap');
+  if (posterWrap) {
+    posterWrap.addEventListener('mousemove', function(e) {
+      var r  = posterWrap.getBoundingClientRect();
+      var mx = (e.clientX - r.left  - r.width/2)  / (r.width/2);
+      var my = (e.clientY - r.top   - r.height/2) / (r.height/2);
+      var poster = posterWrap.querySelector('.poster');
+      if (poster) {
+        poster.style.animation = 'none';
+        poster.style.transform =
+          'perspective(1000px) rotateY('+(mx*18)+'deg) rotateX('+(-my*12)+'deg) translateZ(20px)';
+      }
+    });
+    posterWrap.addEventListener('mouseleave', function() {
+      var poster = posterWrap.querySelector('.poster');
+      if (poster) {
+        poster.style.animation = '';
+        poster.style.transform = '';
+      }
+    });
+  }
+
+  /* ── 11. Benefit : lévitation active au survol ─────────────────── */
+  var benefit = document.querySelector('.benefit');
+  if (benefit) {
+    benefit.addEventListener('mousemove', function(e) {
+      var r  = benefit.getBoundingClientRect();
+      var mx = ((e.clientX - r.left) / r.width  - .5) * 2;
+      var my = ((e.clientY - r.top)  / r.height - .5) * 2;
+      benefit.style.animation = 'none';
+      benefit.style.transform =
+        'perspective(1200px) rotateX('+(-my*5)+'deg) rotateY('+(mx*5)+'deg) translateZ(10px)';
+    });
+    benefit.addEventListener('mouseleave', function() {
+      benefit.style.animation = '';
+      benefit.style.transform = '';
+    });
+  }
+
+  /* ── 12. Boutons : vibration 3D au clic ────────────────────────── */
+  document.querySelectorAll('.btn, .btn-wa-nature').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      btn.style.transform = 'perspective(400px) translateZ(-8px) scale(.96)';
+      setTimeout(function() {
+        btn.style.transform = 'perspective(400px) translateZ(12px) scale(1.04)';
+        setTimeout(function() { btn.style.transform = ''; }, 150);
+      }, 80);
+    });
+  });
+
 })();
 </script>
 </body>
