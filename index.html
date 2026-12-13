@@ -532,15 +532,14 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
 
 /* ── Scène globale ─────────────────────────────────────────────── */
 .hero-3d-stage {
+  /* perspective gardée mais sans preserve-3d pour éviter de sortir les enfants du flux */
   perspective: 1600px;
   perspective-origin: 50% 30%;
-  transform-style: preserve-3d;
 }
 
 /* ── Titre hero : parallaxe scroll JS ──────────────────────────── */
 .hero-title-3d {
   will-change: transform;
-  transform-style: preserve-3d;
   transition: transform .05s linear;
   text-shadow:
     0 2px 0 rgba(0,0,0,.6),
@@ -713,16 +712,14 @@ footer .thanks{font-family:"Fraunces",Georgia,serif;font-size:1.45rem;font-weigh
 
 /* ── Boutons : effet de profondeur au hover ─────────────────────── */
 .btn {
-  transform-style: preserve-3d;
+  /* preserve-3d retiré : cassait les clics dans un contexte perspective */
   transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s;
 }
 .btn:hover {
-  transform: perspective(400px) translateZ(8px) translateY(-3px) rotateX(-4deg);
-  pointer-events: auto;
+  transform: translateY(-3px) scale(1.02);
 }
 .btn:active {
-  transform: perspective(400px) translateZ(-4px) translateY(1px) rotateX(2deg);
-  pointer-events: auto;
+  transform: translateY(0) scale(.98);
 }
 
 /* ── Boutons WA flottant : rotation 3D continue ────────────────── */
